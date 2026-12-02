@@ -5,11 +5,21 @@ with the same template as the proposal presentation. `final.pdf` is the compiled
 Everything needed to rebuild it is in this folder. Planned length: 15 minutes, then 5 minutes
 of questions.
 
+## Skeleton in the format of the announcement
+
+The announcement asks for four parts: Problem Statement, Background & Motivation, Method, and
+Experiments (Results & Analysis). `final.tex` follows the three questions instead, so
+`skeleton.tex` (`skeleton.pdf`) lays out a deck in the announced order, with placeholders only:
+each slide says what it should show, which slide of `final.pdf` could fill it ("From"), and its
+time (15:00 in all). Its content is to be decided together on December 3; `final.tex` is
+unchanged.
+
 ## What is in this folder
 
 | File | What it is |
 |---|---|
 | `final.pdf` | The compiled slides |
+| `skeleton.tex`, `skeleton.pdf` | The same talk laid out in the announced format, placeholders only (see above) |
 | `final.tex` | Main file. It only sets the title and loads the files of `tex/` |
 | `references.bib` | All bibliography entries (those of the proposal slides, plus the new ones at the end) |
 | `tex/theme.tex` | Look of the slides (colors, fonts, footer) and helper commands |
