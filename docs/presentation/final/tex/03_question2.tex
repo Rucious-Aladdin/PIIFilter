@@ -1,52 +1,69 @@
 % Section 3: Question 2 -- the detectors on noisy text
-% Speaker: Sunho or Suseong (FIRST DRAFT by Louis, from docs/reports/q2_q3/ and results/noise/: to review)
+% Speaker: Suseong
+% Numbers: docs/reports/q2_q3/ and results/analysis/significance_noise.json (comparison A unless said)
+% The chart is written by: uv run python experiments/report/paper_tables.py --slides
 
 \section{Question 2: Noisy Text}
 
+% Method slide: belongs to a "Method" section if the deck is reordered
 \begin{frame}{Six Kinds of Noise}
   \centering
   \renewcommand{\arraystretch}{1.3}
   \begin{tabular}{@{}l@{\hspace{6mm}}l@{\hspace{6mm}}l@{}}
-    \textbf{Kind} & \textbf{Edit} & {\color{softgray}Example} \\
+    \textbf{Kind} & \textbf{Edit} & {\color{softgray}Example (made up)} \\
     \midrule
-    typo   & letter added, dropped, swapped, replaced & example $\rightarrow$ ex{\color{postechred}ma}ple \\
-    space  & space dropped or added                   & is minji $\rightarrow$ isminji \\
+    typo   & letter added, dropped, swapped, replaced & Call $\rightarrow$ C{\color{postechred}la}l \\
+    space  & space dropped or added                   & Minji Park $\rightarrow$ Minji{\color{postechred}P}ark \\
     case   & capitals typed in lowercase              & Minji Park $\rightarrow$ {\color{postechred}m}inji {\color{postechred}p}ark \\
-    punct  & end-of-sentence punctuation dropped      & sentences run together \\
-    number & separators dropped or mixed              & 010-2345 $\rightarrow$ 0102345 \\
+    punct  & end-of-sentence punctuation dropped      & .com{\color{postechred}.} Call $\rightarrow$ .com Call \\
+    number & separators dropped or mixed              & 010-2345 $\rightarrow$ 010{\color{postechred}\textvisiblespace}2345 \\
     mixed  & one of the five, at random               & \\
   \end{tabular}
 
-  \vspace{6mm}
-  {\color{softgray}About one edit per ten words. The gold spans move with the text and keep their labels.}
+  \vspace{4mm}
+  {\color{softgray}About one edit per ten words. Gold spans move with the text:\\
+  36 noisy test sets, with the same PII as the clean ones.}
 \end{frame}
 
 \begin{frame}{What Noise Costs}
   \centering
-  % change of micro F2 from the clean test set, ai4privacy, all six labels
-  {\footnotesize\color{softgray}Change of F2 from clean text, ai4privacy, six labels}\par
-  \vspace{2mm}
-  \renewcommand{\arraystretch}{1.4}
-  \begin{tabular}{@{}l@{\hspace{7mm}}r@{\hspace{7mm}}r@{\hspace{7mm}}r@{\hspace{7mm}}r@{\hspace{7mm}}r@{}}
-             & typo & space & case & number & mixed \\
-    \midrule
-    Presidio & $-$0.008 & $-$0.019 & 0.000    & 0.000    & $-$0.007 \\
-    BERT     & $-$0.089 & $-$0.116 & 0.000 & $-$0.002 & $-$0.058 \\
-    GLiNER   & $-$0.038 & $-$0.076 & $-$0.028 & $-$0.003 & $-$0.040 \\
-  \end{tabular}
+  {\footnotesize\color{softgray}Change of F2 from clean text, six labels}\par
+  \vspace{1mm}
+  \resizebox{0.92\textwidth}{!}{\input{tex/generated/noise_bars}}
 
-  \vspace{7mm}
+  \vspace{2mm}
   {\large Missing or extra spaces cost the most, then typos.}
 \end{frame}
 
 \begin{frame}{Which Detector Resists?}
-  \begin{itemize}
-    \setlength{\itemsep}{4mm}
-    \item {\bfseries GLiNER loses less than BERT} on typos, spaces and mixed noise, on all three
-      datasets.
-    \item {\bfseries Lowercase text} does not change BERT at all: its tokenizer lowercases every
-      text. It raises GLiNER's leak rate from 6\% to 9\% on ai4privacy.
-    \item {\bfseries Number formats break the rules.} When every date counts, Presidio loses
-      0.241 F2 on Nemotron-PII, BERT 0.066, GLiNER 0.035.
-  \end{itemize}
+  \centering
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.32\textwidth}
+      \centering
+      {\color{postechred}\bfseries GLiNER beats BERT}\par
+      \vspace{3mm}
+      {\Large $-$0.02}\par
+      \vspace{2mm}
+      {\footnotesize\color{softgray}BERT loses 0.018--0.026 more F2 on mixed noise, on all three
+        datasets (95\% intervals below 0). Same for typos and spaces.}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \centering
+      {\color{postechred}\bfseries Except on lowercase}\par
+      \vspace{3mm}
+      {\Large 6.1\% $\rightarrow$ 9.0\%}\par
+      \vspace{2mm}
+      {\footnotesize\color{softgray}GLiNER's leak rate on ai4privacy: it uses capitals to find names.
+        BERT does not change at all: its tokenizer lowercases every text.}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \centering
+      {\color{postechred}\bfseries Number formats break rules}\par
+      \vspace{3mm}
+      {\Large $-$0.241}\par
+      \vspace{2mm}
+      {\footnotesize\color{softgray}Presidio's F2 on Nemotron-PII when every date counts and
+        separators change (BERT $-$0.066, GLiNER $-$0.035).}
+    \end{column}
+  \end{columns}
 \end{frame}

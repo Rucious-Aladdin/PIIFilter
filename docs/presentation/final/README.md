@@ -16,8 +16,9 @@ of questions.
 | `tex/00_title.tex` | Title slide and outline |
 | `tex/01_context.tex` | Section 1: the problem, the three questions, the hypotheses, the test sets and labels |
 | `tex/02_question1.tex` | Section 2: how we score, the results, the date trap, the results with the DATE label |
-| `tex/03_question2.tex` | Section 3: the kinds of noise, what noise costs, which detector resists |
-| `tex/04_question3.tex` | Section 4: the two fine-tuned versions, in domain, on other data |
+| `tex/03_question2.tex` | Section 3: the kinds of noise, what noise costs (chart), which detector resists |
+| `tex/04_question3.tex` | Section 4: the two fine-tuned versions, in domain, on other data, why both lose on Gretel |
+| `tex/generated/noise_bars.tex` | The chart of what noise costs, written from the results (see below); do not edit by hand |
 | `tex/05_conclusion.tex` | Back to the hypotheses, references, closing slide |
 | `tex/06_backup.tex` | Backup slides for the questions (the three detectors, statistics, other comparisons, robustness, speed), after the closing slide and not counted in the total |
 
@@ -27,12 +28,17 @@ of questions.
 |---|---|---|---|---|
 | Context | `tex/01_context.tex` | Louis | about 3:30 | Written |
 | Question 1 | `tex/02_question1.tex` | Louis | about 4:00 | Written |
-| Question 2 | `tex/03_question2.tex` | Q2/Q3 speaker | about 3:00 | First draft by Louis, from the Q2/Q3 report: to review |
-| Question 3 | `tex/04_question3.tex` | Q2/Q3 speaker | about 3:00 | First draft by Louis, from the Q2/Q3 report: to review |
+| Question 2 | `tex/03_question2.tex` | Suseong | about 3:00 | Rewritten by Suseong from Louis's draft (Dec 2): to review together |
+| Question 3 | `tex/04_question3.tex` | Suseong | about 3:00 | Rewritten by Suseong from Louis's draft (Dec 2): to review together |
 | Conclusion | `tex/05_conclusion.tex` | Louis or the team | about 1:00 | Written, to review together |
 
 The conclusion slide answers the four hypotheses of the context section one by one. If a
 number changes in your section, check the "Found" column there too.
+
+The chart of section 3 is written from `results/` with
+`uv run python experiments/report/paper_tables.py --slides` (the same figure as in the paper).
+H4 on the conclusion slide was changed with section 4: noisy copies help on the other datasets
+too; what does not transfer is the label conventions of ai4privacy.
 
 Every number on the slides comes from the repository: `results/analysis/significance.json`
 (question 1), `results/noise/` and `docs/reports/q2_q3/` (questions 2 and 3),
