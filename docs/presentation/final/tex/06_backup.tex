@@ -1,0 +1,94 @@
+% Backup slides, shown only to answer questions (after \appendix: not counted in the total)
+
+\begin{frame}{Backup: Three Detectors}
+  \centering
+  % the detectors of the three questions, from the simplest to the largest
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabular}{@{}p{58mm}@{\hspace{6mm}}l@{\hspace{8mm}}r@{}}
+    \textbf{Detector} & \textbf{Finds PII by} & \textbf{Parameters} \\
+    \midrule
+    \leavevmode Presidio\newline{\scriptsize\color{softgray}Microsoft Presidio, rules only}
+      & patterns (rules) & none \\
+    \leavevmode BERT\newline{\scriptsize\color{softgray}gravitee-io/bert-small-pii-detection}
+      & a tag for each token & 28.5M \\
+    \leavevmode GLiNER\newline{\scriptsize\color{softgray}urchade/gliner\_multi\_pii-v1}
+      & a score for each span & 289M \\
+  \end{tabular}
+
+  \source{Microsoft Presidio \quad Gravitee 2026 \quad Zaratiana 2024}
+\end{frame}
+
+\begin{frame}{Backup: How Differences Are Tested}
+  \begin{itemize}
+    \setlength{\itemsep}{3mm}
+    \item {\bfseries 95\% intervals:} paired bootstrap, 10,000 draws. Linked examples (the two
+      versions of a Nemotron-PII document, repeated texts) are drawn together.
+    \item {\bfseries Paired tests:} approximate randomization, 10,000 rounds: the outputs of two
+      detectors are swapped at random, example by example.
+    \item {\bfseries Many tests at once:} Holm's correction, over the 36 tests of each score.
+    \item {\bfseries ``Better''} only if the corrected p-value is below 0.05, the interval
+      excludes 0, and the difference is at least 0.01.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Backup: Labels the Rules Can Find}
+  \centering
+  {\footnotesize\color{softgray}F2 without names and addresses: email, phone, date of birth (or every date), card number}\par
+  \vspace{3mm}
+  \renewcommand{\arraystretch}{1.35}
+  \begin{tabular}{@{}l@{\hspace{6mm}}ccc@{\hspace{10mm}}ccc@{}}
+             & \multicolumn{3}{c}{date of birth} & \multicolumn{3}{c}{every date} \\
+             & ai4privacy & Nemotron & Gretel & ai4privacy & Nemotron & Gretel \\
+    \midrule
+    Presidio & 0.616 & 0.757 & 0.569 & 0.544 & 0.791 & 0.408 \\
+    BERT     & 0.891 & 0.757 & 0.459 & 0.835 & 0.784 & 0.744 \\
+    GLiNER   & 0.898 & 0.960 & 0.737 & 0.909 & 0.868 & 0.467 \\
+  \end{tabular}
+
+  \vspace{5mm}
+  {\color{softgray}ai4privacy has no date-of-birth label: there, the first block scores email, phone and card only.}
+\end{frame}
+
+\begin{frame}{Backup: Are the Results of Q1 Robust?}
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.50\textwidth}
+      {\color{postechred}\bfseries GLiNER's cut-off} {\footnotesize\color{softgray}(F2, six labels)}\par
+      \vspace{2mm}
+      \renewcommand{\arraystretch}{1.25}
+      \begin{tabular}{@{}lcccc@{}}
+                   & BERT  & 0.25  & 0.35  & 0.60 \\
+        \midrule
+        ai4privacy & 0.796 & 0.866 & 0.867 & 0.861 \\
+        Nemotron   & 0.762 & 0.817 & 0.823 & 0.826 \\
+        Gretel     & 0.718 & 0.719 & 0.713 & 0.675 \\
+      \end{tabular}\par
+      \vspace{2mm}
+      {\footnotesize\color{softgray}0.35 was chosen on training data.}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      {\color{postechred}\bfseries Did BERT see Gretel?}\par
+      \vspace{2mm}
+      {\small Its training data has 25,948 Gretel rows. Of our 2,962 test documents, 8 are
+      identical to one and 91 share at least half of their 13-word sequences.}\par
+      \vspace{2mm}
+      {\small Without them, BERT's F2 on Gretel stays 0.718.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Backup: Speed on a Laptop CPU}
+  \centering
+  {\footnotesize\color{softgray}Mean time per text on the first 100 texts of each test set, 8-core CPU, no GPU}\par
+  \vspace{3mm}
+  \renewcommand{\arraystretch}{1.35}
+  \begin{tabular}{@{}l@{\hspace{8mm}}r@{\hspace{8mm}}r@{\hspace{8mm}}r@{\hspace{8mm}}r@{}}
+             & ai4privacy & Nemotron-PII & Gretel & peak RAM \\
+    \midrule
+    Presidio & 2 ms       & 2 ms         & 4 ms   & 0.7 GB \\
+    BERT     & 12 ms      & 43 ms        & 68 ms  & 0.8 GB \\
+    GLiNER   & 161 ms     & 558 ms       & 1.1 s  & 3.1 GB \\
+  \end{tabular}
+
+  \vspace{5mm}
+  {\color{softgray}Presidio loads no model: its RAM comes from the libraries it imports.}
+\end{frame}

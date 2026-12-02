@@ -11,7 +11,7 @@ user prompt → detector (NER) → mask → cloud LLM → unmask → answer show
 ```
 
 The full plan is in [docs/proposal/PIIGuard_Proposal_Merged.docx](docs/proposal/PIIGuard_Proposal_Merged.docx)
-and the slides in [docs/presentation/PII_Filter_long.pdf](docs/presentation/PII_Filter_long.pdf).
+and the slides in [docs/presentation/proposal_presentation/PII_Filter_long.pdf](docs/presentation/proposal_presentation/PII_Filter_long.pdf).
 Every document is listed in [docs/README.md](docs/README.md).
 
 ## Repository layout
@@ -72,7 +72,8 @@ results/paper/             tables of the paper
 results/toy/<backend>/     toy experiment outputs (toy_results.json, toy_results.md)
 docs/                      documents, by stage (index: docs/README.md)
   proposal/                the proposal
-  presentation/            proposal slides, script, toy_experiment/ (Beamer frames + preview)
+  presentation/            proposal_presentation/ (proposal slides and script), toy_experiment/
+                           (Beamer frames + preview), final/ (final presentation, Beamer)
   reports/                 q1/ and q2_q3/ (each in en, fr, ko), data/ (how the data is made, PDF),
                            train/ (how BERT is fine-tuned, PDF), results_tables/ (key tables, PDF)
   private/                 personal notes and translations (git-ignored)

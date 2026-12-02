@@ -1,0 +1,60 @@
+% Section 4: Question 3 -- fine-tuning BERT on noisy text
+% Speaker: Sunho or Suseong (FIRST DRAFT by Louis, from docs/reports/q2_q3/ and the README: to review)
+
+\section{Question 3: Training on Noise}
+
+\begin{frame}{Two Fine-Tuned Versions}
+  \centering
+  \begin{tikzpicture}[
+      stage/.style={draw=lightgray, line width=0.8pt, rounded corners=3pt, fill=white,
+                    minimum width=40mm, minimum height=12mm, align=center, font=\small},
+      arr/.style={-{Stealth[length=2.5mm]}, line width=1pt, postechred}]
+    \node[stage, minimum width=30mm] (base) at (0,0) {BERT\\[-0.5mm]{\scriptsize\color{softgray}the one of Q1}};
+    \node[stage] (a) at (6.5,0.9)  {(a) clean\\[-0.5mm]{\scriptsize\color{softgray}115,533 ai4privacy records}};
+    \node[stage] (b) at (6.5,-0.9) {(b) clean + noisy\\[-0.5mm]{\scriptsize\color{softgray}the same, plus one noisy copy each}};
+    \draw[arr] (base.east) -- (a.west);
+    \draw[arr] (base.east) -- (b.west);
+  \end{tikzpicture}
+
+  \vspace{7mm}
+  {\color{softgray}Same settings and the same 10,832 steps; three seeds each.\\
+  Both saw ai4privacy, so they are compared with each other only.}
+  \source{Namysl et al.\ 2020}
+\end{frame}
+
+\begin{frame}{In Its Own Domain: Two Thirds Won Back}
+  \centering
+  % mean F2 of three seeds, ai4privacy, all six labels
+  {\footnotesize\color{softgray}F2 on ai4privacy, mean of three seeds}\par
+  \vspace{2mm}
+  \renewcommand{\arraystretch}{1.4}
+  \begin{tabular}{@{}l@{\hspace{8mm}}c@{\hspace{8mm}}c@{\hspace{8mm}}c@{\hspace{8mm}}c@{}}
+                         & clean & typo & space & mixed \\
+    \midrule
+    (a) clean            & 0.986 & 0.873 & 0.848 & 0.915 \\
+    (b) clean + noisy    & 0.983 & \best{0.951} & \best{0.940} & \best{0.962} \\
+  \end{tabular}
+
+  \vspace{7mm}
+  {\large On mixed noise, (b) wins back 66\% of the loss of (a),\\ for 0.003 F2 on clean text.}
+\end{frame}
+
+\begin{frame}{On Other Data}
+  \centering
+  {\footnotesize\color{softgray}F2, mean of three seeds}\par
+  \vspace{2mm}
+  \renewcommand{\arraystretch}{1.4}
+  \begin{tabular}{@{}l@{\hspace{8mm}}c@{\hspace{6mm}}c@{\hspace{12mm}}c@{\hspace{6mm}}c@{}}
+                      & \multicolumn{2}{c}{Nemotron-PII} & \multicolumn{2}{c}{Gretel} \\
+                      & clean & mixed & clean & mixed \\
+    \midrule
+    (a) clean         & 0.713 & 0.630 & 0.508 & 0.461 \\
+    (b) clean + noisy & \best{0.781} & \best{0.756} & \best{0.534} & \best{0.521} \\
+  \end{tabular}
+
+  \vspace{6mm}
+  Training on noise helps everywhere, clean text included.\par
+  \vspace{2mm}
+  {\color{softgray}But on Gretel both stay below the original BERT (0.718): ai4privacy marks
+  addresses differently.}
+\end{frame}

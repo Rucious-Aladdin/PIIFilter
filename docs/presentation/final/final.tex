@@ -1,0 +1,34 @@
+% Final presentation slides -- CSED490E, POSTECH
+% Compile with: latexmk -pdf final.tex      (details in README.md)
+%
+% README.md          how to compile and how to edit the slides
+% final.tex          this file: only assembles the parts below
+% references.bib     bibliography entries
+% tex/               theme.tex (look and helper commands) + one file per part of the talk
+\documentclass[aspectratio=169, 11pt]{beamer}
+
+\input{tex/theme}
+
+% ---------------------------------------------------------------
+% Title information
+% ---------------------------------------------------------------
+\title{PIIGuard}
+\subtitle{Masking personal information before it reaches the LLM}
+\author{Louis Lenoble \quad Sunho Cha \quad Suseong Kim}
+\institute{CSED490E -- Intro. to Natural Language Processing \\ POSTECH}
+\date{Fall 2026}
+
+\begin{document}
+
+\input{tex/00_title}
+\input{tex/01_context}
+\input{tex/02_question1}
+\input{tex/03_question2}
+\input{tex/04_question3}
+\input{tex/05_conclusion}
+
+% Backup slides for the questions: not counted in the page total
+\appendix
+\input{tex/06_backup}
+
+\end{document}

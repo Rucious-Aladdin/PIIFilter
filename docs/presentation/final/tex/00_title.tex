@@ -1,0 +1,31 @@
+% Title slide and outline
+
+% ---------------------------------------------------------------
+% Title slide
+% ---------------------------------------------------------------
+{\setbeamertemplate{footline}{}
+\begin{frame}[noframenumbering]
+  \begin{tikzpicture}[remember picture, overlay]
+    % red band on the left edge of the slide
+    \fill[postechred] (current page.north west) rectangle
+      ([xshift=5mm]current page.south west);
+  \end{tikzpicture}
+  \vfill
+  {\color{softgray}\small FINAL PRESENTATION}\par
+  \vspace{3mm}
+  {\fontsize{34}{38}\selectfont\bfseries\inserttitle}\par
+  \vspace{2mm}
+  {\large\color{softgray}\insertsubtitle}\par
+  \vspace{4mm}
+  {\color{postechred}\rule{14mm}{1.2pt}}\par
+  \vspace{6mm}
+  {\insertauthor}\par
+  \vspace{2mm}
+  {\small\color{softgray}\insertinstitute \quad|\quad \insertdate}
+  \vfill
+\end{frame}}
+
+% ---------------------------------------------------------------
+\begin{frame}{Outline}
+  \tableofcontents
+\end{frame}
