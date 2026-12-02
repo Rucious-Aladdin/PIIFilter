@@ -9,8 +9,10 @@ main scores. The steps:
    Nemotron uid, identical texts), and the group is the unit that gets resampled;
 3. bootstrap_totals(): paired cluster bootstrap. The same draws are used for every
    detector, so differences between detectors can be read on the same samples;
-4. randomization_test(): paired approximate randomization test of a difference;
-5. holm(): Holm's correction for multiple tests.
+4. randomization_tests(): paired approximate randomization test of a difference, for several
+   scores at once and, for models trained with several seeds, on the mean over the seeds;
+5. holm(): Holm's correction for multiple tests, and established(): the rule that decides
+   whether a difference counts.
 
 match_counts() gives the looser matching rules of the sensitivity analysis.
 """
@@ -19,16 +21,17 @@ import json
 
 import numpy as np
 
-import baselines
 from PIIFilter.masking import Span
 
-from .data import PRED_DIR, TEST_DIR, Example, read_jsonl, read_predictions
+from . import names
+from .data import TEST_DIR, Example, find_predictions, read_jsonl, read_predictions
 from .scoring import Counts, count_example
 from .spans import normalize_spans
 
 TP, FP, FN, LEAKED = range(4)
-DETECTORS = list(baselines.DETECTORS)
+DETECTORS = list(names.DETECTORS)
 PAIRS = [("presidio", "bert"), ("presidio", "gliner"), ("bert", "gliner")]
+ALPHA, SMALLEST = 0.05, 0.01  # a difference counts if p (Holm) < ALPHA, its interval excludes 0, and |diff| >= SMALLEST
 
 # The four comparisons of question 1: test set version, and the labels kept (None: all).
 COMPARISONS = {
@@ -45,7 +48,7 @@ def load_comparison(dataset: str, comparison: str) -> tuple[list[Example], list[
     path = TEST_DIR / f"{dataset}_{version}.jsonl"
     labels = json.loads(path.with_suffix(".meta.json").read_text())["labels"]
     labels = [label for label in labels if keep is None or label in keep]
-    predictions = {d: read_predictions(PRED_DIR / d / dataset / f"{version}.jsonl") for d in DETECTORS}
+    predictions = {d: read_predictions(find_predictions(d, dataset, version)) for d in DETECTORS}
     return read_jsonl(path), labels, predictions
 
 
@@ -124,28 +127,47 @@ def interval(values: np.ndarray) -> tuple[float, float]:
     return float(low), float(high)
 
 
-def randomization_test(x: np.ndarray, y: np.ndarray, metric: str = "f2", rounds: int = 10_000, seed: int = 0,
-                       chunk: int = 500) -> tuple[float, float]:
-    """Paired approximate randomization test of score(x) - score(y). Returns (difference, p-value).
+def randomization_tests(x: np.ndarray, y: np.ndarray, metrics: list[str], rounds: int = 10_000, seed: int = 0,
+                        chunk: int = 500) -> dict[str, tuple[float, float]]:
+    """Paired approximate randomization test of score(x) - score(y), for each of `metrics`.
 
     x and y are the per-cluster counts (clusters, 4) of two detectors on the same test set,
-    already summed over the labels being scored. In each round, the outputs of the two
-    detectors are swapped in each cluster with probability 1/2. The p-value is the share of
-    rounds whose difference is at least as large, in absolute value, as the observed one
-    (two-sided), counting the observed difference itself: (c + 1) / (rounds + 1).
+    already summed over the labels being scored, or (clusters, seeds, 4) for models trained
+    with several seeds: a score is then the mean over the seeds, and seed k of x is paired
+    with seed k of y. In each round, the outputs of x and y are swapped in each cluster with
+    probability 1/2 (all seeds at once). The p-value is the share of rounds whose difference is
+    at least as large, in absolute value, as the observed one (two-sided), counting the
+    observed difference itself: (c + 1) / (rounds + 1). Every metric uses the same rounds.
+    Returns {metric: (difference, p-value)}.
     """
-    observed = float(scores(x.sum(0))[metric] - scores(y.sum(0))[metric])
-    gap = (y - x).astype(float)
+    if x.ndim == 2:
+        x, y = x[:, None], y[:, None]
+
+    def stat(tx, ty):
+        sx, sy = scores(tx), scores(ty)
+        return {m: np.nanmean(sx[m], axis=-1) - np.nanmean(sy[m], axis=-1) for m in metrics}
+
+    n, shape = x.shape[0], x.shape[1:]
+    observed = {m: float(v) for m, v in stat(x.sum(0), y.sum(0)).items()}
+    gap = (y - x).reshape(n, -1).astype(float)
     total_x, total_y = x.sum(0), y.sum(0)
     rng = np.random.default_rng(seed)
-    hits = 0
+    hits = dict.fromkeys(metrics, 0)
     for start in range(0, rounds, chunk):
         size = min(chunk, rounds - start)
-        swap = rng.integers(0, 2, size=(size, x.shape[0])).astype(float)
-        moved = np.rint(swap @ gap)  # what moves from y to x in each round
-        diff = scores(total_x + moved)[metric] - scores(total_y - moved)[metric]
-        hits += int(np.sum(np.abs(diff) >= abs(observed) - 1e-12))
-    return observed, (hits + 1) / (rounds + 1)
+        swap = rng.integers(0, 2, size=(size, n)).astype(float)
+        moved = np.rint(swap @ gap).reshape(size, *shape)  # what moves from y to x in each round
+        diff = stat(total_x + moved, total_y - moved)
+        for m in metrics:
+            hits[m] += int(np.sum(np.abs(diff[m]) >= abs(observed[m]) - 1e-12))
+    return {m: (observed[m], (hits[m] + 1) / (rounds + 1) if observed[m] == observed[m] else float("nan"))
+            for m in metrics}
+
+
+def randomization_test(x: np.ndarray, y: np.ndarray, metric: str = "f2", rounds: int = 10_000, seed: int = 0,
+                       chunk: int = 500) -> tuple[float, float]:
+    """randomization_tests() for one metric: (difference, p-value)."""
+    return randomization_tests(x, y, [metric], rounds, seed, chunk)[metric]
 
 
 def holm(p_values: list[float]) -> list[float]:
@@ -158,6 +180,13 @@ def holm(p_values: list[float]) -> list[float]:
         running = max(running, min(1.0, (m - rank) * p_values[i]))
         adjusted[i] = running
     return adjusted
+
+
+def established(difference: float, ci: tuple[float, float], p_holm: float) -> bool:
+    """A difference counts if its corrected p-value is below ALPHA, its interval excludes 0
+    and it is at least SMALLEST (proposal, Section 6)."""
+    low, high = ci
+    return p_holm < ALPHA and (low > 0 or high < 0) and abs(difference) >= SMALLEST
 
 
 def match_counts(text: str, gold: list[Span], detected: list[Span], labels: list[str], rule: str) -> tuple[int, int, int, int]:
@@ -186,7 +215,7 @@ def match_counts(text: str, gold: list[Span], detected: list[Span], labels: list
     return gold_found, len(gold), found_ok, len(found)
 
 
-# Kinds of strict errors (experiments/paper_results.py).
+# Kinds of strict errors (experiments/report/paper_results.py).
 FN_TYPES = ("missed", "boundary", "wrong_label")
 FP_TYPES = ("spurious", "boundary", "wrong_label")
 

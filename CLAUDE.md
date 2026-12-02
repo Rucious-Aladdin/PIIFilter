@@ -9,6 +9,18 @@ questions, the scripts and the results are in `README.md`; the documents are in 
 - uv and Python 3.12: `uv sync`, then `uv run python experiments/<script>.py`.
 - Tests: `uv run pytest` (the whole suite must pass before a commit).
 
+## Code
+
+- Scripts live in `experiments/<stage>/` (`prepare/`, `run/`, `analyze/`, `report/`, `demo/`);
+  each one starts with its usage. Put a new script in the stage it belongs to.
+- Shared lists (detectors, test-set versions, fine-tuned runs, display names) are in
+  `benchmark/names.py`, prediction paths in `benchmark/data.py`, statistics in
+  `benchmark/analysis.py`. Import them; do not write them again in a script.
+- Predictions are `results/predictions/<run>/<dataset>/<version>.jsonl.gz`; read them with
+  `benchmark.data.read_predictions`.
+- A change that should not change results must leave every file of `results/` the same when
+  the scripts are run again.
+
 ## Never commit or print
 
 - `.env`: API keys. Never print, copy or quote its values.
@@ -38,7 +50,7 @@ questions, the scripts and the results are in `README.md`; the documents are in 
   the tests.
 - Each report belongs to its authors (`docs/reports/q1/` is Louis's). Edit one only when asked.
 - Generated files are rebuilt, not edited by hand: `docs/reports/results_tables/tables/` by
-  `experiments/results_tables.py`, `results/` by the experiment scripts. A PDF next to its
+  `experiments/report/results_tables.py`, `results/` by the experiment scripts. A PDF next to its
   LaTeX source (`docs/reports/data/`, `docs/reports/train/`, `docs/reports/results_tables/`) is
   rebuilt with `latexmk -pdf` after the source changes.
 - `docs/reports/data/` and `docs/reports/train/` describe the procedures; the datasets themselves

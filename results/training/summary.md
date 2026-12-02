@@ -2,7 +2,7 @@
 
 ## Data
 
-From `data/train/*.meta.json` (experiments/prepare_train.py): English records of the ai4privacy train split, a dev sample held out (seed 0), and one mixed-noise copy of each record (seed 2). Every date is under DATE.
+From `data/train/*.meta.json` (experiments/prepare/prepare_train.py): English records of the ai4privacy train split, a dev sample held out (seed 0), and one mixed-noise copy of each record (seed 2). Every date is under DATE.
 
 | File | Records | Noise | NAME | EMAIL | PHONE | ADDRESS | DATE | CARD_NUMBER |
 |---|---:|---|---:|---:|---:|---:|---:|---:|

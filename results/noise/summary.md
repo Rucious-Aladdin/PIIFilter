@@ -1,6 +1,6 @@
 # Questions 2 and 3: noisy test sets, comparison A
 
-Micro scores with strict matching. Noisy copies: about one edit per ten words (benchmark/noise.py, experiments/make_noisy.py).
+Micro scores with strict matching. Noisy copies: about one edit per ten words (benchmark/noise.py, experiments/prepare/make_noisy.py).
 
 ## Question 2: F2 of each detector
 

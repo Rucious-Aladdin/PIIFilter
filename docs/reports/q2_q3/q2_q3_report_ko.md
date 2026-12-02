@@ -70,7 +70,7 @@ ai4privacy 문장은 짧고 PII가 빽빽해서 편집 다섯 개 중 하나꼴�
 
 ### 3.1 데이터
 
-`experiments/prepare_train.py`는 ai4privacy **train** split의 영어 레코드(120,533개, 우리 ai4privacy 테스트셋은 validation split에서 뽑았다)를 읽고, 5,000개를 dev로 떼어 두고(seed 0), 나머지 115,533개를 학습에 쓴다. 모든 레코드의 혼합 노이즈 사본도 하나씩 만드는데, 노이즈 테스트셋과 같은 방식이지만 **seed 2**를 써서 테스트 사본을 학습에서 보는 일이 없다.
+`experiments/prepare/prepare_train.py`는 ai4privacy **train** split의 영어 레코드(120,533개, 우리 ai4privacy 테스트셋은 validation split에서 뽑았다)를 읽고, 5,000개를 dev로 떼어 두고(seed 0), 나머지 115,533개를 학습에 쓴다. 모든 레코드의 혼합 노이즈 사본도 하나씩 만드는데, 노이즈 테스트셋과 같은 방식이지만 **seed 2**를 써서 테스트 사본을 학습에서 보는 일이 없다.
 
 | 파일 | 레코드 | NAME | EMAIL | PHONE | ADDRESS | DATE | CARD_NUMBER |
 | ---------------- | ------: | ----------------------------------------: | -----: | -----: | ------: | -----: | ----------: |
@@ -109,7 +109,7 @@ ai4privacy 문장은 짧고 PII가 빽빽해서 편집 다섯 개 중 하나꼴�
 | 체크포인트 | 마지막 step. dev는 기록만 하고 모델 선택에 쓰지 않음(noisy dev는 버전 b에 유리하므로) |
 | Seed | 버전마다 0, 1, 2 (모델 6개) |
 
-(a)와 (b)의 차이는 노이즈 사본뿐이다. 시작 모델, 설정, step 수, seed 목록이 같다. 하이퍼파라미터 탐색은 하지 않았다. 설정은 `experiments/train_bert.py`에 고정되어 있고, 모델 6개는 Hugging Face에 공개되어 있으며(`blue2959/Llama-ai4privacy-piiguard-bert-{clean,noisy}-s{0,1,2}`), 실행마다 기록(설정, 데이터 체크섬, 모든 loss, 시간, GPU, 패키지 버전)을 `results/training/<model>.json`에 남긴다.
+(a)와 (b)의 차이는 노이즈 사본뿐이다. 시작 모델, 설정, step 수, seed 목록이 같다. 하이퍼파라미터 탐색은 하지 않았다. 설정은 `experiments/run/train_bert.py`에 고정되어 있고, 모델 6개는 Hugging Face에 공개되어 있으며(`blue2959/Llama-ai4privacy-piiguard-bert-{clean,noisy}-s{0,1,2}`), 실행마다 기록(설정, 데이터 체크섬, 모든 loss, 시간, GPU, 패키지 버전)을 `results/training/<model>.json`에 남긴다.
 
 ### 3.4 학습 실행
 
@@ -127,8 +127,8 @@ clean으로만 학습한 버전은 학습이 진행될수록 noisy dev에서 *�
 ## 4. 평가와 통계
 
 - **실행.** Presidio, BERT, GLiNER를 질문 1 설정(GLiNER 컷오프 0.35, revision 고정)으로 노이즈 테스트셋 36개에 실행했다. Presidio는 CPU로 3분, BERT는 GPU 1장으로 16분, GLiNER는 3장으로 48분 걸렸다. 파인튜닝 모델 6개는 clean과 노이즈 테스트셋(모델당 42개)에서 같은 `BertDetector`로 실행했다. 예측은 모두 `results/predictions/`에 있다.
-- **점수.** 바꾸지 않은 `experiments/score.py`로 micro P, R, F1, F2, 유출률을 엄격 일치, 비교 A, B, A-dates, B-dates로 계산했다. 파인튜닝 버전의 점수는 seed 3개의 평균이다.
-- **구간과 검정**(`experiments/significance_noise.py`). 질문 1의 방법을 그대로 썼다. 95% 구간은 대응 클러스터 부트스트랩(10,000회)으로, 검정은 대응 근사 랜덤화 검정으로 했다. 클러스터는 clean 테스트셋 기준이라 노이즈 사본이 항상 원래 예시와 함께 뽑힌다. 파인튜닝 버전은 부트스트랩과 랜덤화의 매 회차에서도 seed 평균을 쓰고, 검정은 두 버전의 출력을 seed 쌍 세 개에 대해 한꺼번에 바꾼다. 검정 묶음은 셋이고, 각각 F1, F2, 유출률에 Holm 보정을 했다. 세 탐지기의 노이즈 사본별 변화(216개), 모든 테스트셋에서 noisy 버전과 clean 버전의 차이(84개), 파인튜닝 버전의 노이즈 사본별 변화(144개)다. 묶음이 질문 1보다 커서 랜덤화는 20,000회로 했다.
+- **점수.** 바꾸지 않은 `experiments/analyze/score.py`로 micro P, R, F1, F2, 유출률을 엄격 일치, 비교 A, B, A-dates, B-dates로 계산했다. 파인튜닝 버전의 점수는 seed 3개의 평균이다.
+- **구간과 검정**(`experiments/analyze/significance_noise.py`). 질문 1의 방법을 그대로 썼다. 95% 구간은 대응 클러스터 부트스트랩(10,000회)으로, 검정은 대응 근사 랜덤화 검정으로 했다. 클러스터는 clean 테스트셋 기준이라 노이즈 사본이 항상 원래 예시와 함께 뽑힌다. 파인튜닝 버전은 부트스트랩과 랜덤화의 매 회차에서도 seed 평균을 쓰고, 검정은 두 버전의 출력을 seed 쌍 세 개에 대해 한꺼번에 바꾼다. 검정 묶음은 셋이고, 각각 F1, F2, 유출률에 Holm 보정을 했다. 세 탐지기의 노이즈 사본별 변화(216개), 모든 테스트셋에서 noisy 버전과 clean 버전의 차이(84개), 파인튜닝 버전의 노이즈 사본별 변화(144개)다. 묶음이 질문 1보다 커서 랜덤화는 20,000회로 했다.
 - **확인**의 기준은 질문 1과 같다. 보정 p가 0.05 미만이고, 구간이 0을 포함하지 않으며, 차이가 0.01 이상이어야 한다.
 
 아래 표에서 *기울임꼴* 값은 확인되지 않은 값이고, 질문 3 표의 **굵은 차이**는 확인된 값이다. 모든 구간은 `results/analysis/significance_noise.md`에 있다.
@@ -282,18 +282,18 @@ clean 테스트셋의 라벨별 F2, 비교 A (파인튜닝은 seed 3개 평균):
 데이터셋과 모델은 git에 없다(README 참고). 예측, 점수, 학습 기록, 구간은 git에 있다.
 
 ```bash
-uv run python experiments/make_noisy.py                 # 노이즈 테스트셋 36개 (약 10초)
-uv run python experiments/run_benchmark.py bert --versions noisy_typo noisy_space noisy_case \
+uv run python experiments/prepare/make_noisy.py                 # 노이즈 테스트셋 36개 (약 10초)
+uv run python experiments/run/run_benchmark.py bert --versions noisy_typo noisy_space noisy_case \
     noisy_punct noisy_number noisy_mixed                 # presidio, gliner도, --dates도
-uv run python experiments/prepare_train.py              # 파인튜닝 데이터 (약 15초)
-CUDA_VISIBLE_DEVICES=0 uv run python experiments/train_bert.py clean --seed 0   # 약 2분, seed 0-2, clean과 noisy
-uv run python experiments/run_benchmark.py bert --model models/bert-clean-s0 --name bert-clean-s0 \
+uv run python experiments/prepare/prepare_train.py              # 파인튜닝 데이터 (약 15초)
+CUDA_VISIBLE_DEVICES=0 uv run python experiments/run/train_bert.py clean --seed 0   # 약 2분, seed 0-2, clean과 noisy
+uv run python experiments/run/run_benchmark.py bert --model models/bert-clean-s0 --name bert-clean-s0 \
     --versions clean noisy_typo noisy_space noisy_case noisy_punct noisy_number noisy_mixed   # --dates도
-uv run python experiments/score.py
-uv run python experiments/summarize_noise.py            # results/noise/summary.md (--dates)
-uv run python experiments/summarize_data.py             # results/noise/test_sets.md, results/training/summary.md
-uv run python experiments/significance_noise.py         # results/analysis/significance_noise.md (약 3분)
-uv run python experiments/results_tables.py             # docs/reports/results_tables/의 표
+uv run python experiments/analyze/score.py
+uv run python experiments/analyze/summarize_noise.py            # results/noise/summary.md (--dates)
+uv run python experiments/analyze/summarize_data.py             # results/noise/test_sets.md, results/training/summary.md
+uv run python experiments/analyze/significance_noise.py         # results/analysis/significance_noise.md (약 3분)
+uv run python experiments/report/results_tables.py             # docs/reports/results_tables/의 표
 ```
 
 | 파일 | 내용 |

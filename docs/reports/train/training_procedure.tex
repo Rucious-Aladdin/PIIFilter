@@ -1,5 +1,5 @@
 % How the BERT of question 3 is fine-tuned: data, labels, tags, settings, runs.
-% The numbers come from results/training/*.json, written by experiments/train_bert.py (2026-11-24).
+% The numbers come from results/training/*.json, written by experiments/run/train_bert.py (2026-11-24).
 %   cd docs/reports/train && latexmk -pdf training_procedure.tex
 \documentclass[10pt,a4paper]{article}
 \usepackage[T1]{fontenc}
@@ -85,7 +85,7 @@ PHONE & PHONE\_NUMBER & CARD\_NUMBER & CREDIT\_CARD \\
   original model.
 \item \textbf{Other tokens} get \file{O}, so the model also learns that what ai4privacy labels
   otherwise (cities, zip codes, titles, \ldots) is not one of our labels.
-\item \textbf{Tagging} (\file{bio\_labels} in \file{experiments/train\_bert.py}). The text is
+\item \textbf{Tagging} (\file{bio\_labels} in \file{experiments/run/train\_bert.py}). The text is
   tokenized with character offsets, cut at 256 tokens. Each token takes the gold span in which its
   first character falls: \file{B-<class>} if it is the first token of that span, \file{I-<class>}
   for the next ones, \file{O} outside every span. \file{[CLS]} and \file{[SEP]} get $-100$ and are
@@ -113,7 +113,7 @@ Tuning & none. The settings were fixed before the runs and are the same for both
 \bottomrule
 \end{tabularx}
 
-The settings are written once in \file{experiments/train\_bert.py} (\file{SETTINGS}); the command
+The settings are written once in \file{experiments/run/train\_bert.py} (\file{SETTINGS}); the command
 line only chooses the version and the seed.
 
 \section{Runs}
@@ -205,16 +205,16 @@ Repository & Revision \\
 
 {\small
 \begin{verbatim}
-uv run python experiments/prepare_train.py      # data/train/ (docs/reports/data/)
+uv run python experiments/prepare/prepare_train.py      # data/train/ (docs/reports/data/)
 for seed in 0 1 2; do
-  CUDA_VISIBLE_DEVICES=$seed     uv run python experiments/train_bert.py clean --seed $seed &
-  CUDA_VISIBLE_DEVICES=$((seed+3)) uv run python experiments/train_bert.py noisy --seed $seed &
+  CUDA_VISIBLE_DEVICES=$seed     uv run python experiments/run/train_bert.py clean --seed $seed &
+  CUDA_VISIBLE_DEVICES=$((seed+3)) uv run python experiments/run/train_bert.py noisy --seed $seed &
 done; wait                                      # about 2 minutes, six GPUs
-uv run python experiments/run_benchmark.py bert --model models/bert-noisy-s0 --name bert-noisy-s0 \
+uv run python experiments/run/run_benchmark.py bert --model models/bert-noisy-s0 --name bert-noisy-s0 \
     --versions clean noisy_typo noisy_space noisy_case noisy_punct noisy_number noisy_mixed
                                                 # every model, and again with --dates
-uv run python experiments/score.py
-uv run python experiments/summarize_data.py     # results/training/summary.md
+uv run python experiments/analyze/score.py
+uv run python experiments/analyze/summarize_data.py     # results/training/summary.md
 \end{verbatim}
 }
 

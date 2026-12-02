@@ -2,7 +2,20 @@
 
 import json
 
-from benchmark.data import Example, label_map, predicted_ids, read_ai4privacy, read_jsonl, scored_labels, write_jsonl
+from benchmark.data import (
+    Example,
+    compress_predictions,
+    find_predictions,
+    label_map,
+    predicted_ids,
+    predictions_meta_path,
+    predictions_path,
+    read_ai4privacy,
+    read_jsonl,
+    read_predictions,
+    scored_labels,
+    write_jsonl,
+)
 from PIIFilter.masking import Span
 
 
@@ -41,3 +54,28 @@ def test_predicted_ids_drops_a_line_cut_by_an_interruption(tmp_path):
     assert predicted_ids(path) == {"a", "b"}
     assert path.read_text() == '{"id": "a", "spans": []}\n{"id": "b", "spans": []}\n'
     assert predicted_ids(tmp_path / "missing.jsonl") == set()
+
+
+def test_compressed_predictions_are_the_same_bytes_every_time(tmp_path):
+    lines = '{"id": "a", "spans": [{"start": 0, "end": 2, "label": "NAME", "score": 0.9}]}\n{"id": "b", "spans": []}\n'
+    outputs = []
+    for run in ("one", "two"):
+        plain = predictions_path(run, "gretel", "clean", tmp_path).with_suffix("")
+        plain.parent.mkdir(parents=True)
+        plain.write_text(lines)
+        gz = compress_predictions(plain)
+        assert not plain.exists() and gz == predictions_path(run, "gretel", "clean", tmp_path)
+        assert list(read_predictions(gz)) == ["a", "b"] and predicted_ids(gz) == {"a", "b"}
+        outputs.append(gz.read_bytes())
+    assert outputs[0] == outputs[1]
+
+
+def test_find_predictions_prefers_the_compressed_file(tmp_path):
+    gz = predictions_path("bert", "gretel", "clean_dates", tmp_path)
+    assert find_predictions("bert", "gretel", "clean_dates", tmp_path) == gz  # neither exists yet
+    gz.parent.mkdir(parents=True)
+    gz.with_suffix("").write_text('{"id": "a", "spans": []}\n')
+    assert find_predictions("bert", "gretel", "clean_dates", tmp_path) == gz.with_suffix("")
+    compress_predictions(gz.with_suffix(""))
+    assert find_predictions("bert", "gretel", "clean_dates", tmp_path) == gz
+    assert predictions_meta_path(gz).name == predictions_meta_path(gz.with_suffix("")).name == "clean_dates.meta.json"

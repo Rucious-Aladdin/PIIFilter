@@ -1,4 +1,4 @@
-"""Tests for the token tags of experiments/train_bert.py."""
+"""Tests for the token tags of experiments/run/train_bert.py."""
 
 from PIIFilter.masking import Span
 

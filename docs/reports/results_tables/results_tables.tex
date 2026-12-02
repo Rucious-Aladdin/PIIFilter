@@ -1,6 +1,6 @@
-% Key result tables of questions 1 to 3. The tables are written by experiments/results_tables.py
+% Key result tables of questions 1 to 3. The tables are written by experiments/report/results_tables.py
 % from results/analysis/significance.json and significance_noise.json.
-%   uv run python experiments/results_tables.py
+%   uv run python experiments/report/results_tables.py
 %   cd docs/reports/results_tables && latexmk -pdf results_tables.tex
 \documentclass[10pt,a4paper]{article}
 \usepackage[T1]{fontenc}
@@ -170,8 +170,8 @@ clean minus on mixed. Won back: BERT-FT clean+noisy minus BERT-FT clean on mixed
 
 \vfill
 {\footnotesize Sources: \texttt{results/analysis/significance.json} (question 1) and
-\texttt{significance\_noise.json} (\texttt{experiments/significance\_noise.py}); tables written by
-\texttt{experiments/results\_tables.py}. Other comparisons, F1 and every interval:
+\texttt{significance\_noise.json} (\texttt{experiments/analyze/significance\_noise.py}); tables written by
+\texttt{experiments/report/results\_tables.py}. Other comparisons, F1 and every interval:
 \texttt{results/analysis/significance\_noise.md}.}
 
 \end{document}

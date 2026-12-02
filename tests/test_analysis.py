@@ -10,6 +10,7 @@ from benchmark.analysis import (
     match_counts,
     per_cluster,
     randomization_test,
+    randomization_tests,
     scores,
 )
 from benchmark.data import Example
@@ -68,6 +69,30 @@ def test_identical_detectors_are_never_different():
     x = np.array([[3, 1, 1, 1], [2, 0, 2, 2], [5, 2, 0, 0]])
     difference, p = randomization_test(x, x.copy(), rounds=200)
     assert difference == 0 and p == 1
+
+
+def random_counts(rng, n):
+    tp, fn = rng.integers(0, 6, n), rng.integers(0, 3, n)
+    return np.stack([tp, rng.integers(0, 3, n), fn, rng.integers(0, 1 + fn)], axis=1)
+
+
+def test_several_metrics_share_the_rounds_of_one_metric():
+    rng = np.random.default_rng(1)
+    x, y = random_counts(rng, 300), random_counts(rng, 300)
+    together = randomization_tests(x, y, ["f1", "f2", "leak_rate"], rounds=2_000)
+    for metric in ("f1", "f2", "leak_rate"):
+        assert together[metric] == randomization_test(x, y, metric, rounds=2_000)
+
+
+def test_seeds_are_averaged_and_swapped_together():
+    rng = np.random.default_rng(2)
+    x = np.stack([random_counts(rng, 200) for _ in range(3)], axis=1)  # (clusters, seeds, 4)
+    y = np.stack([random_counts(rng, 200) for _ in range(3)], axis=1)
+    result = randomization_tests(x, y, ["f2", "leak_rate"], rounds=500)
+    for metric, (difference, p) in result.items():
+        expected = np.mean(scores(x.sum(0))[metric]) - np.mean(scores(y.sum(0))[metric])
+        assert abs(difference - expected) < 1e-12 and 0 < p <= 1
+    assert all(v == (0.0, 1.0) for v in randomization_tests(x, x, ["f2"], rounds=500).values())
 
 
 def test_holm_on_a_worked_example():

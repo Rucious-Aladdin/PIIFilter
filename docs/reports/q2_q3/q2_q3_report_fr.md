@@ -123,7 +123,7 @@ La procédure d'entraînement complète est dans [training_procedure.pdf](../tra
 
 ### 3.1 Données
 
-`experiments/prepare_train.py` lit les exemples anglais de la partition **train** d'ai4privacy
+`experiments/prepare/prepare_train.py` lit les exemples anglais de la partition **train** d'ai4privacy
 (120 533 ; notre jeu de test ai4privacy vient de la partition de validation), en garde 5 000 à
 part comme jeu de dev (graine 0) et utilise les 115 533 autres pour l'entraînement. Il écrit
 aussi une copie bruitée (mélangée) de chaque exemple, faite comme les jeux de test bruités mais
@@ -177,7 +177,7 @@ suivants, ignoré (-100) pour `[CLS]` et `[SEP]`.
 
 La seule différence entre (a) et (b), ce sont les copies bruitées : même modèle de départ,
 mêmes réglages, même nombre de pas, mêmes graines. Aucun réglage n'a été optimisé. Les réglages
-sont fixés dans `experiments/train_bert.py`, les six modèles sont publics sur Hugging Face
+sont fixés dans `experiments/run/train_bert.py`, les six modèles sont publics sur Hugging Face
 (`blue2959/Llama-ai4privacy-piiguard-bert-{clean,noisy}-s{0,1,2}`), et chaque entraînement écrit sa fiche (réglages,
 sommes de contrôle des données, toutes les pertes journalisées, durée, GPU, versions des
 paquets) dans `results/training/<modèle>.json`.
@@ -206,10 +206,10 @@ ses données. La version (b) progresse sur les deux jeux de dev.
   16 minutes sur un GPU, GLiNER 48 minutes sur trois. Les six modèles affinés sur les jeux de
   test propres et bruités (42 jeux chacun), lus par le même `BertDetector`. Toutes les
   prédictions sont dans `results/predictions/`.
-- **Scores.** `experiments/score.py`, inchangé : P, R, F1, F2 micro et taux de fuite,
+- **Scores.** `experiments/analyze/score.py`, inchangé : P, R, F1, F2 micro et taux de fuite,
   appariement strict, comparaisons A, B, A-dates et B-dates. Le score d'une version affinée est
   la moyenne de ses trois graines.
-- **Intervalles et tests** (`experiments/significance_noise.py`). La méthode de la question 1 :
+- **Intervalles et tests** (`experiments/analyze/significance_noise.py`). La méthode de la question 1 :
   bootstrap apparié par groupes (10 000 tirages) pour les intervalles à 95 %, et tests de
   randomisation approchée appariés. Les groupes sont ceux du jeu de test propre, donc les copies
   bruitées d'un exemple sont toujours tirées avec lui. Pour une version affinée, la moyenne sur
@@ -427,18 +427,18 @@ Les datasets et les modèles ne sont pas dans git (voir le README) ; les prédic
 fiches d'entraînement et intervalles y sont.
 
 ```bash
-uv run python experiments/make_noisy.py                 # 36 jeux de test bruités (environ 10 s)
-uv run python experiments/run_benchmark.py bert --versions noisy_typo noisy_space noisy_case \
+uv run python experiments/prepare/make_noisy.py                 # 36 jeux de test bruités (environ 10 s)
+uv run python experiments/run/run_benchmark.py bert --versions noisy_typo noisy_space noisy_case \
     noisy_punct noisy_number noisy_mixed                 # aussi presidio, gliner ; et --dates
-uv run python experiments/prepare_train.py              # données d'entraînement (environ 15 s)
-CUDA_VISIBLE_DEVICES=0 uv run python experiments/train_bert.py clean --seed 0   # environ 2 min ; graines 0-2, clean et noisy
-uv run python experiments/run_benchmark.py bert --model models/bert-clean-s0 --name bert-clean-s0 \
+uv run python experiments/prepare/prepare_train.py              # données d'entraînement (environ 15 s)
+CUDA_VISIBLE_DEVICES=0 uv run python experiments/run/train_bert.py clean --seed 0   # environ 2 min ; graines 0-2, clean et noisy
+uv run python experiments/run/run_benchmark.py bert --model models/bert-clean-s0 --name bert-clean-s0 \
     --versions clean noisy_typo noisy_space noisy_case noisy_punct noisy_number noisy_mixed   # et --dates
-uv run python experiments/score.py
-uv run python experiments/summarize_noise.py            # results/noise/summary.md (--dates)
-uv run python experiments/summarize_data.py             # results/noise/test_sets.md, results/training/summary.md
-uv run python experiments/significance_noise.py         # results/analysis/significance_noise.md (environ 3 min)
-uv run python experiments/results_tables.py             # les tableaux de docs/reports/results_tables/
+uv run python experiments/analyze/score.py
+uv run python experiments/analyze/summarize_noise.py            # results/noise/summary.md (--dates)
+uv run python experiments/analyze/summarize_data.py             # results/noise/test_sets.md, results/training/summary.md
+uv run python experiments/analyze/significance_noise.py         # results/analysis/significance_noise.md (environ 3 min)
+uv run python experiments/report/results_tables.py             # les tableaux de docs/reports/results_tables/
 ```
 
 | Fichier | Contenu |

@@ -29,7 +29,7 @@ def tracked(*paths: str) -> list[str]:
 @pytest.mark.parametrize("path", ["docs/reports/q2_q3/q2_q3_report_en.md", "docs/proposal/x.docx",
                                   "docs/reports/data/data_generation.pdf", "docs/reports/train/training_procedure.tex",
                                   "docs/presentation/toy_experiment/preview.tex", "docs/private/notes/a.md",
-                                  "docs/README.md", "experiments/score.py"])
+                                  "docs/README.md", "experiments/analyze/score.py"])
 def test_allowed(path):
     assert docs_layout.check(path) is None
 
@@ -69,3 +69,18 @@ def test_links_to_repository_files_work():
             if file and not (path.parent / file).exists():
                 broken.append(f"{doc} -> {target}")
     assert not broken, broken
+
+
+SCRIPT_PATH = re.compile(r"experiments/(?:[a-z]+/)*[a-z_]+(?:\\_[a-z_]+)*\.py|experiments/[a-z]+/[a-z_]+_samples")
+
+
+def test_script_paths_in_the_documents_exist():
+    """Every experiments/... path named in the READMEs, the reports, the LaTeX sources and the code exists."""
+    missing = []
+    for doc in tracked("README.md", "CLAUDE.md", "docs", "experiments", "benchmark", "baselines", "PIIFilter"):
+        if not doc.endswith((".md", ".tex", ".py")):
+            continue
+        for found in SCRIPT_PATH.findall((ROOT / doc).read_text()):
+            if not (ROOT / found.replace("\\_", "_")).exists():
+                missing.append(f"{doc}: {found}")
+    assert not missing, missing

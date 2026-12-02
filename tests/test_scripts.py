@@ -1,11 +1,12 @@
 """Tests for the safety checks of the experiment scripts (no model is loaded)."""
 
+import gzip
 import json
 import sys
 
 import pytest
 
-from benchmark.data import Example, write_jsonl
+from benchmark.data import Example, predictions_meta_path, read_predictions, write_jsonl
 from PIIFilter.masking import Span
 
 
@@ -33,13 +34,21 @@ def benchmark(load_script, monkeypatch, tmp_path):
         monkeypatch.setattr(sys, "argv", ["run_benchmark.py", "gliner", "--datasets", "gretel", "--out", str(tmp_path / "out")])
         module.main()
 
-    return run, tmp_path / "out" / "gliner" / "gretel" / "clean.jsonl"
+    return run, tmp_path / "out" / "gliner" / "gretel" / "clean.jsonl.gz"
 
 
-def test_complete_run_rewrites_nothing(benchmark):
+def interrupt_after_one_example(out):
+    """Leave the run as an interruption would: the plain file with one line, not compressed yet."""
+    with gzip.open(out, "rt", encoding="utf-8") as f:
+        out.with_suffix("").write_text(f.readline())
+    out.unlink()
+
+
+def test_complete_run_is_compressed_and_rewrites_nothing(benchmark):
     run, out = benchmark
     run()
-    meta = out.with_suffix(".meta.json")
+    assert not out.with_suffix("").exists() and list(read_predictions(out)) == ["a", "b"]
+    meta = predictions_meta_path(out)
     before = (out.read_bytes(), meta.read_bytes(), out.stat().st_mtime_ns, meta.stat().st_mtime_ns)
     run()
     assert (out.read_bytes(), meta.read_bytes(), out.stat().st_mtime_ns, meta.stat().st_mtime_ns) == before
@@ -48,25 +57,26 @@ def test_complete_run_rewrites_nothing(benchmark):
 def test_resume_with_other_settings_stops(benchmark):
     run, out = benchmark
     run()
-    out.write_text(out.read_text().splitlines(keepends=True)[0])  # as if interrupted after one example
-    kept = out.read_bytes()
+    interrupt_after_one_example(out)
+    kept = out.with_suffix("").read_bytes()
     with pytest.raises(SystemExit, match="threshold: 0.35 -> 0.5"):
         run(threshold=0.5)
-    assert out.read_bytes() == kept
+    assert out.with_suffix("").read_bytes() == kept and not out.exists()
 
 
 def test_resume_with_same_settings_finishes(benchmark):
     run, out = benchmark
     run()
-    out.write_text(out.read_text().splitlines(keepends=True)[0])
+    complete = out.read_bytes()
+    interrupt_after_one_example(out)
     run()
-    assert [json.loads(line)["id"] for line in out.read_text().splitlines()] == ["a", "b"]
+    assert out.read_bytes() == complete and not out.with_suffix("").exists()
 
 
 def test_predictions_without_meta_are_refused(benchmark):
     run, out = benchmark
     out.parent.mkdir(parents=True)
-    out.write_text('{"id": "a", "spans": []}\n')
+    out.with_suffix("").write_text('{"id": "a", "spans": []}\n')
     with pytest.raises(SystemExit, match="no clean.meta.json"):
         run()
 
@@ -80,7 +90,7 @@ def test_config_is_saved_before_the_first_prediction(benchmark, monkeypatch):
     monkeypatch.setattr(FakeDetector, "detect", crash)
     with pytest.raises(KeyboardInterrupt):
         run()
-    assert json.loads(out.with_suffix(".meta.json").read_text())["threshold"] == 0.35
+    assert json.loads(predictions_meta_path(out).read_text())["threshold"] == 0.35
 
 
 def test_sensitivity_stops_without_writing_when_the_low_cutoff_run_is_missing(load_script, monkeypatch, tmp_path):
