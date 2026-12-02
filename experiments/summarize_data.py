@@ -16,11 +16,11 @@ from collections import defaultdict
 from pathlib import Path
 
 from benchmark.data import ROOT, SOURCES, TEST_DIR
+from benchmark.names import NOISE_COPIES as KINDS
 from benchmark.noise import NOISE_KINDS
 
 TRAIN_DIR = ROOT / "data" / "train"
 RECORDS_DIR = ROOT / "results" / "training"
-KINDS = NOISE_KINDS + ("mixed",)
 
 
 def read(path: Path) -> dict:

@@ -15,6 +15,7 @@ On disk, an Example is one line of JSON:
 """
 
 import ast
+import gzip
 import hashlib
 import json
 from collections.abc import Iterator
@@ -201,13 +202,43 @@ def read_jsonl(path: Path) -> list[Example]:
     return [Example(r["id"], r["text"], spans_from_json(r["spans"]), r["meta"]) for r in records]
 
 
-# Detector outputs: results/predictions/<detector>/<dataset>/<version>.jsonl, one line per
+# Detector outputs: results/predictions/<run>/<dataset>/<version>.jsonl.gz, one line per
 # example of data/test/<dataset>_<version>.jsonl: {"id": ..., "spans": [{..., "score": ...}]}.
-# The text is not repeated; the id links each line to its example.
+# The text is not repeated; the id links each line to its example. A run writes the plain
+# <version>.jsonl one line at a time, so that it can resume after an interruption, and
+# compresses it once every example is done. Next to it, <version>.meta.json holds the
+# settings of the run (experiments/run_benchmark.py).
+
+
+def predictions_path(run: str, dataset: str, version: str, root: Path = PRED_DIR) -> Path:
+    """The complete (compressed) predictions file of a run on one test set."""
+    return root / run / dataset / f"{version}.jsonl.gz"
+
+
+def find_predictions(run: str, dataset: str, version: str, root: Path = PRED_DIR) -> Path:
+    """The compressed file if there is one, else the plain file of a run in progress (or of an
+    older run that was never compressed)."""
+    path = predictions_path(run, dataset, version, root)
+    return path if path.exists() or not path.with_suffix("").exists() else path.with_suffix("")
+
+
+def predictions_meta_path(path: Path) -> Path:
+    """<version>.meta.json, next to <version>.jsonl or <version>.jsonl.gz."""
+    return path.with_name(path.name.split(".")[0] + ".meta.json")
+
+
+def compress_predictions(plain: Path) -> Path:
+    """Replace a complete <version>.jsonl by <version>.jsonl.gz. The gzip header holds no file
+    name and no time, so the same predictions always give the same bytes."""
+    target = plain.with_name(plain.name + ".gz")
+    with open(target, "wb") as raw, gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0, compresslevel=9) as f:
+        f.write(plain.read_bytes())
+    plain.unlink()
+    return target
 
 
 def read_predictions(path: Path) -> dict[str, list[Span]]:
-    with open(path, encoding="utf-8") as f:
+    with (gzip.open(path, "rt", encoding="utf-8") if path.suffix == ".gz" else open(path, encoding="utf-8")) as f:
         records = [json.loads(line) for line in f]
     return {r["id"]: spans_from_json(r["spans"]) for r in records}
 
@@ -215,11 +246,13 @@ def read_predictions(path: Path) -> dict[str, list[Span]]:
 def predicted_ids(path: Path) -> set[str]:
     """Ids already in a predictions file, so an interrupted run can resume.
 
-    Lines are written one at a time, so an interruption can only cut the last line: it is
-    removed from the file.
+    Lines are written one at a time, so an interruption can only cut the last line of a plain
+    file: it is removed from the file. A compressed file is always complete.
     """
     if not path.exists():
         return set()
+    if path.suffix == ".gz":
+        return set(read_predictions(path))
     lines = path.read_text(encoding="utf-8").splitlines(keepends=True)
     if lines and not lines[-1].endswith("\n"):
         lines = lines[:-1]

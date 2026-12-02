@@ -31,12 +31,11 @@ from benchmark.analysis import (
     overmasked_chars,
 )
 from benchmark.data import ANALYSIS_DIR, RAW_DIR, ROOT, SOURCES
+from benchmark.names import DATASET_NAMES, DETECTOR_NAMES
 from benchmark.spans import normalize_spans
 
 OUT = ROOT / "results" / "paper"
 EXAMPLES_DIR = ROOT / "data" / "analysis"
-DATASET_NAMES = {"ai4privacy": "ai4privacy", "nemotron": "Nemotron-PII", "gretel": "Gretel"}
-DETECTOR_NAMES = {"presidio": "Presidio", "bert": "BERT", "gliner": "GLiNER"}
 METRICS = {"precision": "P", "recall": "R", "f1": "F1", "f2": "F2", "leak_rate": "Leak"}
 TESTED = ("f1", "f2", "leak_rate")  # the only scores with paired tests
 COMPARISON_TEXT = {
@@ -132,7 +131,6 @@ def write_examples(comparison: str, candidates: dict) -> None:
 
 def error_types(comparison: str) -> None:
     saved = saved_errors(comparison)
-    columns = [("FN", k) for k in FN_TYPES] + [("FP", k) for k in FP_TYPES]
     head = ["FN"] + [k.replace("_", " ") for k in FN_TYPES] + ["FP"] + [k.replace("_", " ") for k in FP_TYPES]
     lines = [f"# Error types, comparison {comparison}", "",
              "FN: *boundary* if a detection with the same label overlaps the gold span, *wrong label* if only "

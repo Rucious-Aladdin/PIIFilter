@@ -60,7 +60,7 @@ data/raw/                  downloaded datasets (git-ignored)
 data/test/                 test sets drawn from them, clean and noisy (git-ignored)
 data/train/                fine-tuning data for question 3 (git-ignored)
 models/                    fine-tuned BERT versions (git-ignored)
-results/predictions/       detector outputs: <detector>/<dataset>/<version>.jsonl
+results/predictions/       detector outputs: <detector>/<dataset>/<version>.jsonl.gz
 results/scores.md, .json   benchmark scores
 results/without_name_address/   the same without NAME and ADDRESS (see Question 1)
 results/gliner_threshold.json, timing.json   GLiNER cut-off, detector timings
@@ -246,7 +246,8 @@ uv run python experiments/run_benchmark.py gliner --dates   # dates versions (co
 (`DATE_TIME`) `DATE` instead of `DATE_OF_BIRTH`, and GLiNER is asked for "date" instead of
 "date of birth", with the same cut-off.
 
-Each run writes `results/predictions/<name>/<dataset>/<version>.jsonl` one line at a time.
+Each run writes `results/predictions/<name>/<dataset>/<version>.jsonl` one line at a time,
+and compresses it to `<version>.jsonl.gz` once every example is done.
 After an interruption, run the same command again: examples already done are skipped, and
 the run stops if the model, revision or cut-off differ from the file's. A
 `.meta.json` next to each file records the model, revision, cut-off, computer, packages,
@@ -258,7 +259,7 @@ and 1 h 20 with GLiNER on a laptop CPU, so different computers can take differen
 ### Scoring
 
 A detector's output on one test set goes to
-`results/predictions/<detector>/<dataset>/<version>.jsonl` (`<version>` is `clean` or a
+`results/predictions/<detector>/<dataset>/<version>.jsonl.gz` (`<version>` is `clean` or a
 noisy copy), one line per example, linked to it by its id:
 
 ```json

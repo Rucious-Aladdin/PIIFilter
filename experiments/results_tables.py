@@ -13,19 +13,15 @@ The tables hold numbers and model names only. Every other word is a macro (\\hMo
 """
 
 import json
-from pathlib import Path
 
-from benchmark.data import ANALYSIS_DIR, ROOT, SOURCES
-from benchmark.noise import NOISE_KINDS
+from benchmark.data import ANALYSIS_DIR, ROOT
+from benchmark.names import DATASET_NAMES as DATASETS
+from benchmark.names import DETECTOR_NAMES, DETECTORS, NOISE_COPIES, NOISY_VERSIONS
 
 OUT = ROOT / "docs" / "reports" / "results_tables" / "tables"
-DATASETS = {"ai4privacy": "ai4privacy", "nemotron": "Nemotron-PII", "gretel": "Gretel"}
-MODELS = {"presidio": "Presidio", "bert": "BERT", "gliner": "GLiNER",
-          "bert-clean": r"\mFTclean", "bert-noisy": r"\mFTnoisy"}
-DETECTORS = ["presidio", "bert", "gliner"]
-KINDS = NOISE_KINDS + ("mixed",)
-KIND_MACROS = {k: "\\k" + k.capitalize() for k in KINDS}  # \kTypo, \kSpace, ...
-NOISY = [f"noisy_{k}" for k in KINDS]
+MODELS = DETECTOR_NAMES | {"bert-clean": r"\mFTclean", "bert-noisy": r"\mFTnoisy"}  # fine-tuned: LaTeX macros
+KIND_MACROS = {k: "\\k" + k.capitalize() for k in NOISE_COPIES}  # \kTypo, \kSpace, ...
+NOISY = list(NOISY_VERSIONS)
 
 q1 = json.loads((ANALYSIS_DIR / "significance.json").read_text())
 q23 = json.loads((ANALYSIS_DIR / "significance_noise.json").read_text())
@@ -129,9 +125,9 @@ def other_comparisons_table() -> None:
 
 def change_table(name: str, comparison: str, metric: str, scale: float, digits: int, gap: bool) -> None:
     """Question 2: the score on the clean test set and its change on each noisy copy."""
-    lines = [r"\begin{tabular}{ll" + "r" * (1 + len(KINDS)) + "}", r"\toprule",
-             r"& & & \multicolumn{" + str(len(KINDS)) + r"}{c}{\hChange} \\",
-             rf"\cmidrule(l){{4-{3 + len(KINDS)}}}",
+    lines = [r"\begin{tabular}{ll" + "r" * (1 + len(NOISE_COPIES)) + "}", r"\toprule",
+             r"& & & \multicolumn{" + str(len(NOISE_COPIES)) + r"}{c}{\hChange} \\",
+             rf"\cmidrule(l){{4-{3 + len(NOISE_COPIES)}}}",
              r"\hDataset & \hModel & \hClean & " + " & ".join(KIND_MACROS.values()) + r" \\", r"\midrule"]
     for k, dataset in enumerate(DATASETS):
         for j, model in enumerate(DETECTORS):

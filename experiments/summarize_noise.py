@@ -22,17 +22,14 @@ other, not with the other detectors (proposal, Appendix B).
 
 import argparse
 import json
-import re
 import statistics
 from pathlib import Path
 
 from benchmark.data import ROOT, SOURCES
-from benchmark.noise import NOISE_KINDS
+from benchmark.names import DETECTORS, FINE_TUNED, VERSIONS
 from benchmark.scoring import fmt
 
-VERSIONS = ("clean",) + tuple(f"noisy_{k}" for k in NOISE_KINDS + ("mixed",))
-DETECTORS = ("presidio", "bert", "gliner")
-FINE_TUNED = {"bert-clean": "BERT, fine-tuned on clean", "bert-noisy": "BERT, fine-tuned on clean + noisy"}
+FINE_TUNED_NAMES = {"bert-clean": "BERT, fine-tuned on clean", "bert-noisy": "BERT, fine-tuned on clean + noisy"}
 
 
 def short(version: str) -> str:
@@ -65,11 +62,8 @@ def main() -> None:
         scores = micro.get((detector, dataset, version + suffix))
         return scores[key] if scores else None
 
-    seeds = {}
-    for detector, _, _ in micro:
-        match = re.fullmatch(r"(bert-(?:clean|noisy))-s(\d+)", detector)
-        if match:
-            seeds.setdefault(match.group(1), set()).add(detector)
+    scored = {detector for detector, _, _ in micro}
+    seeds = {version: set(runs) & scored for version, runs in FINE_TUNED.items() if set(runs) & scored}
 
     lines = [f"# Questions 2 and 3: noisy test sets{', comparison A-dates' if args.dates else ', comparison A'}", ""]
     lines += [
@@ -98,7 +92,7 @@ def main() -> None:
     if seeds:
         lines += ["## Question 3: fine-tuned BERT (F2, mean ± sd over seeds)", ""]
         for prefix, names in sorted(seeds.items()):
-            lines.append(f"- {FINE_TUNED[prefix]}: {', '.join(sorted(names))}")
+            lines.append(f"- {FINE_TUNED_NAMES[prefix]}: {', '.join(sorted(names))}")
         lines.append("")
         for dataset in SOURCES:
             lines += [f"### {dataset}", ""]
@@ -111,7 +105,7 @@ def main() -> None:
                     m, sd = mean_sd([get(d, dataset, v, "f2") for d in seeds[prefix]])
                     stats[(prefix, v)] = m
                     row.append("n/a" if m is None else f"{m:.3f} ± {sd:.3f}")
-                lines.append(f"| {FINE_TUNED[prefix]} | " + " | ".join(row) + " |")
+                lines.append(f"| {FINE_TUNED_NAMES[prefix]} | " + " | ".join(row) + " |")
             lines.append("")
             if all(stats.get((p, "clean")) is not None for p in FINE_TUNED):
                 lines += ["| Noisy copy | Loss of the clean-trained BERT | Won back by the noisy-trained BERT | Share won back |",

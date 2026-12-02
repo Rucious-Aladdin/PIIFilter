@@ -39,37 +39,31 @@ from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 
+from benchmark import names
 from benchmark.analysis import (
+    ALPHA,
     COMPARISONS,
     bootstrap_totals,
     cluster_ids,
+    established,
     example_counts,
     holm,
     interval,
     per_cluster,
+    randomization_tests,
     scores,
 )
-from benchmark.data import ANALYSIS_DIR, PRED_DIR, SOURCES, TEST_DIR, read_jsonl, read_predictions
-from benchmark.noise import NOISE_KINDS
+from benchmark.data import ANALYSIS_DIR, SOURCES, TEST_DIR, find_predictions, read_jsonl, read_predictions
 from benchmark.scoring import fmt
 
 DRAWS, ROUNDS = 10_000, 20_000
-ALPHA, SMALLEST = 0.05, 0.01
 METRICS = ["precision", "recall", "f1", "f2", "leak_rate"]
 TESTED = ["f1", "f2", "leak_rate"]
-KINDS = NOISE_KINDS + ("mixed",)
-VERSIONS = ["clean"] + [f"noisy_{k}" for k in KINDS]  # without the _dates suffix
-SEEDS = (0, 1, 2)
-MODELS = {  # model -> its runs (prediction folders)
-    "presidio": ["presidio"],
-    "bert": ["bert"],
-    "gliner": ["gliner"],
-    "bert-clean": [f"bert-clean-s{s}" for s in SEEDS],
-    "bert-noisy": [f"bert-noisy-s{s}" for s in SEEDS],
-}
+VERSIONS = list(names.VERSIONS)  # without the _dates suffix
+DETECTORS = list(names.DETECTORS)  # question 2
+FINE_TUNED = list(names.FINE_TUNED)  # question 3
+MODELS = {d: [d] for d in DETECTORS} | {v: list(runs) for v, runs in names.FINE_TUNED.items()}  # model -> its runs
 RUNS = [run for runs in MODELS.values() for run in runs]
-DETECTORS = ["presidio", "bert", "gliner"]  # question 2
-FINE_TUNED = ["bert-clean", "bert-noisy"]  # question 3
 FAMILIES = {"q2_change": "Question 2: change on the noisy copy (noisy minus clean)",
             "q3_difference": "Question 3: noisy-trained minus clean-trained BERT",
             "ft_change": "Fine-tuned BERT: change on the noisy copy (noisy minus clean)"}
@@ -80,35 +74,6 @@ def model_scores(totals: np.ndarray, model: str) -> dict[str, np.ndarray]:
     idx = [RUNS.index(run) for run in MODELS[model]]
     per_run = scores(totals[..., idx, :])
     return {m: np.nanmean(v, axis=-1) for m, v in per_run.items()}
-
-
-def randomization(x: np.ndarray, y: np.ndarray, rounds: int = ROUNDS, seed: int = 0, chunk: int = 500) -> dict:
-    """Paired approximate randomization test of score(x) - score(y), for each metric of TESTED.
-
-    x and y are per-cluster counts (clusters, seeds, 4); a score is the mean over the seeds.
-    In each round the outputs of x and y are swapped in each cluster with probability 1/2,
-    for all seeds at once. With one seed this is benchmark.analysis.randomization_test.
-    Returns {metric: (difference, p-value)}, p = (c + 1) / (rounds + 1), two-sided.
-    """
-    def stat(tx, ty):
-        sx, sy = scores(tx), scores(ty)
-        return {m: np.nanmean(sx[m], axis=-1) - np.nanmean(sy[m], axis=-1) for m in TESTED}
-
-    n, shape = x.shape[0], x.shape[1:]
-    observed = {m: float(v) for m, v in stat(x.sum(0), y.sum(0)).items()}
-    gap = (y - x).reshape(n, -1).astype(float)
-    total_x, total_y = x.sum(0), y.sum(0)
-    rng = np.random.default_rng(seed)
-    hits = dict.fromkeys(TESTED, 0)
-    for start in range(0, rounds, chunk):
-        size = min(chunk, rounds - start)
-        swap = rng.integers(0, 2, size=(size, n)).astype(float)
-        moved = np.rint(swap @ gap).reshape(size, *shape)  # what moves from y to x in each round
-        diff = stat(total_x + moved, total_y - moved)
-        for m in TESTED:
-            hits[m] += int(np.sum(np.abs(diff[m]) >= abs(observed[m]) - 1e-12))
-    return {m: (observed[m], (hits[m] + 1) / (rounds + 1) if observed[m] == observed[m] else float("nan"))
-            for m in TESTED}
 
 
 def cluster_counts(dataset: str, dates: bool) -> dict[str, tuple[np.ndarray, int]]:
@@ -123,7 +88,7 @@ def cluster_counts(dataset: str, dates: bool) -> dict[str, tuple[np.ndarray, int
         examples = clean if version == "clean" else read_jsonl(TEST_DIR / f"{dataset}_{version}{suffix}.jsonl")
         assert [ex.id for ex in examples] == ids, f"{dataset} {version}{suffix}: not the examples of the clean test set"
         for r, run in enumerate(RUNS):
-            predictions = read_predictions(PRED_DIR / run / dataset / f"{version}{suffix}.jsonl")
+            predictions = read_predictions(find_predictions(run, dataset, f"{version}{suffix}"))
             counts[:, v, r] = example_counts(examples, predictions, labels)
     out = {}
     for comparison, (base, keep) in COMPARISONS.items():
@@ -165,7 +130,7 @@ def analyse(job: tuple[str, bool]) -> tuple[dict, list[dict]]:
             return [RUNS.index(run) for run in MODELS[model]]
 
         def add(family, model, version, x, y, point_diff, draw_diff):
-            for metric, (diff, p) in randomization(x, y).items():
+            for metric, (diff, p) in randomization_tests(x, y, TESTED, ROUNDS).items():
                 assert abs(diff - point_diff[metric]) < 1e-9
                 tests.append({"family": family, "comparison": comparison, "dataset": dataset, "model": model,
                               "version": version, "metric": metric, "difference": diff,
@@ -187,8 +152,7 @@ def analyse(job: tuple[str, bool]) -> tuple[dict, list[dict]]:
 
 
 def verdict(t: dict) -> str:
-    low, high = t["ci"]
-    if t["p_holm"] < ALPHA and (low > 0 or high < 0) and abs(t["difference"]) >= SMALLEST:
+    if established(t["difference"], t["ci"], t["p_holm"]):
         better = (t["difference"] > 0) != (t["metric"] == "leak_rate")  # a lower leak rate is better
         if t["family"] == "q3_difference":
             return "noisy-trained better" if better else "clean-trained better"

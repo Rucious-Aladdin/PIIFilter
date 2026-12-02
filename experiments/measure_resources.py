@@ -25,13 +25,13 @@ import time
 from itertools import islice
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+from benchmark.names import DATASET_NAMES, DETECTOR_NAMES, DETECTORS  # light: no model or pandas import
+
+ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").exists())
 TEST_DIR = ROOT / "data" / "test"
 OUT = ROOT / "results" / "paper"
-DATASETS = ("ai4privacy", "nemotron", "gretel")
-DETECTORS = ("presidio", "bert", "gliner")
-NAMES = {"presidio": "Presidio", "bert": "BERT", "gliner": "GLiNER", "ai4privacy": "ai4privacy",
-         "nemotron": "Nemotron-PII", "gretel": "Gretel"}
+DATASETS = tuple(DATASET_NAMES)
+NAMES = DETECTOR_NAMES | DATASET_NAMES
 
 
 def first_texts(dataset: str, n: int) -> list[str]:

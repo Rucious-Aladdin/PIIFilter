@@ -1,6 +1,6 @@
 """Score every detector output against its test set.
 
-Each predictions file results/predictions/<detector>/<dataset>/<version>.jsonl (written by
+Each predictions file results/predictions/<detector>/<dataset>/<version>.jsonl.gz (written by
 experiments/run_benchmark.py) is compared with data/test/<dataset>_<version>.jsonl, where
 <version> is "clean" or a noisy copy. Rules and formulas: benchmark/scoring.py.
 
@@ -25,7 +25,17 @@ import argparse
 import json
 from pathlib import Path
 
-from benchmark.data import ALL_LABELS, PRED_DIR, ROOT, SOURCES, TEST_DIR, file_sha256, read_jsonl, read_predictions
+from benchmark.data import (
+    ALL_LABELS,
+    PRED_DIR,
+    ROOT,
+    SOURCES,
+    TEST_DIR,
+    file_sha256,
+    predictions_meta_path,
+    read_jsonl,
+    read_predictions,
+)
 from benchmark.scoring import fmt, score
 
 
@@ -67,12 +77,14 @@ def main() -> None:
 
     results = []
     for path in sorted(args.predictions.glob("*/*/*.jsonl")):
-        detector, dataset, version = path.parent.parent.name, path.parent.name, path.stem
+        print(f"skipped {path}: the run is not finished (complete runs are compressed)")
+    for path in sorted(args.predictions.glob("*/*/*.jsonl.gz")):
+        detector, dataset, version = path.parent.parent.name, path.parent.name, path.name.removesuffix(".jsonl.gz")
         gold_path = TEST_DIR / f"{dataset}_{version}.jsonl"
         if dataset not in SOURCES or not gold_path.exists():
             print(f"skipped {path}: no test set {gold_path.name}")
             continue
-        meta_path = path.with_suffix(".meta.json")
+        meta_path = predictions_meta_path(path)
         if meta_path.exists() and json.loads(meta_path.read_text())["test_sha256"] != file_sha256(gold_path):
             print(f"skipped {path}: made on another version of {gold_path.name}")
             continue

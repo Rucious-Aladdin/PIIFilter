@@ -22,6 +22,7 @@ import json
 import numpy as np
 
 from benchmark.analysis import (
+    ALPHA,
     COMPARISONS,
     DETECTORS,
     FN,
@@ -29,19 +30,19 @@ from benchmark.analysis import (
     TP,
     bootstrap_totals,
     cluster_ids,
+    established,
     example_counts,
     holm,
     interval,
     load_comparison,
     per_cluster,
-    randomization_test,
+    randomization_tests,
     scores,
 )
 from benchmark.data import ANALYSIS_DIR, SOURCES
 from benchmark.scoring import fmt
 
 DRAWS = ROUNDS = 10_000
-ALPHA, SMALLEST = 0.05, 0.01
 METRICS = ["precision", "recall", "f1", "f2", "leak_rate"]
 TESTED = ["f1", "f2", "leak_rate"]  # one family of tests each
 
@@ -70,8 +71,8 @@ def analyse(dataset: str, comparison: str) -> tuple[dict, list[dict]]:
     micro_cluster = by_cluster.sum(axis=2)  # (clusters, detectors, 4)
     for x, y in PAIRS:
         i, j = DETECTORS.index(x), DETECTORS.index(y)
-        for metric in TESTED:
-            diff, p = randomization_test(micro_cluster[:, i], micro_cluster[:, j], metric, ROUNDS, seed=0)
+        tested = randomization_tests(micro_cluster[:, i], micro_cluster[:, j], TESTED, ROUNDS, seed=0)
+        for metric, (diff, p) in tested.items():
             low, high = interval(draw_micro[metric][:, i] - draw_micro[metric][:, j])
             tests.append({"comparison": comparison, "dataset": dataset, "pair": [x, y], "metric": metric,
                           "difference": diff, "ci": [low, high], "p": p})
@@ -83,8 +84,7 @@ def verdict(t: dict) -> str:
     better, worse = (x, y) if t["difference"] > 0 else (y, x)
     if t["metric"] == "leak_rate":  # lower is better
         better, worse = worse, better
-    low, high = t["ci"]
-    if t["p_holm"] < ALPHA and (low > 0 or high < 0) and abs(t["difference"]) >= SMALLEST:
+    if established(t["difference"], t["ci"], t["p_holm"]):
         return f"{better} better"
     if t["p_holm"] < ALPHA:
         return "detectable but negligible"

@@ -7,8 +7,9 @@
 
 For each dataset and version, it reads data/test/<dataset>_<version>.jsonl and writes
 results/predictions/<name>/<dataset>/<version>.jsonl, one line per example as soon as it is
-done. After an interruption, run the same command again: examples already in the file are
-skipped. Then score everything with experiments/score.py.
+done, then compresses it to <version>.jsonl.gz once every example is done. After an
+interruption, run the same command again: examples already in the file are skipped. Then
+score everything with experiments/score.py.
 
 --dates (comparison C) reads the <version>_dates test sets, where every date is gold under
 DATE. Presidio and BERT then call their date class DATE, and GLiNER is asked for "date"
@@ -29,7 +30,19 @@ from importlib.metadata import version
 from pathlib import Path
 
 from baselines import DETECTORS, BertDetector, GlinerDetector, PresidioDetector
-from benchmark.data import PRED_DIR, SOURCES, TEST_DIR, THRESHOLD_FILE, file_sha256, predicted_ids, read_jsonl, spans_to_json
+from benchmark.data import (
+    PRED_DIR,
+    SOURCES,
+    TEST_DIR,
+    THRESHOLD_FILE,
+    compress_predictions,
+    file_sha256,
+    predicted_ids,
+    predictions_meta_path,
+    predictions_path,
+    read_jsonl,
+    spans_to_json,
+)
 from PIIFilter.device import computer_info
 
 RESUME_KEYS = ("model", "revision", "threshold")  # must match to continue a predictions file
@@ -48,10 +61,12 @@ def make_detector(name: str, model: str | None, device: str | None, dates: bool,
 
 
 def check_resume(out: Path, meta_path: Path, config: dict) -> None:
-    """Stop if the predictions already in `out` were not made with this configuration."""
+    """Stop if the predictions already made for `out` (compressed, or plain while the run is
+    not finished) were not made with this configuration."""
     if not meta_path.exists():
-        if out.exists():
-            raise SystemExit(f"{out} has no {meta_path.name}, so its settings are unknown; delete it to run again")
+        for path in (out, out.with_suffix("")):
+            if path.exists():
+                raise SystemExit(f"{path} has no {meta_path.name}, so its settings are unknown; delete it to run again")
         return
     saved = json.loads(meta_path.read_text())
     if saved["test_sha256"] != config["test_sha256"]:
@@ -87,8 +102,9 @@ def main() -> None:
             test_path = TEST_DIR / f"{dataset}_{test_version}.jsonl"
             if not test_path.exists():
                 raise SystemExit(f"{test_path} is missing; run experiments/prepare_data.py first")
-            out = args.out / name / dataset / f"{test_version}.jsonl"
-            meta_path = out.with_suffix(".meta.json")
+            out = predictions_path(name, dataset, test_version, args.out)  # <version>.jsonl.gz
+            partial = out.with_suffix("")  # <version>.jsonl, written while the run goes on
+            meta_path = predictions_meta_path(out)
             examples = read_jsonl(test_path)
             config = {
                 "detector": args.detector, "name": name,
@@ -100,10 +116,12 @@ def main() -> None:
             }
             check_resume(out, meta_path, config)
 
-            done = predicted_ids(out)
+            done = predicted_ids(out if out.exists() else partial)
             todo = [ex for ex in examples if ex.id not in done]
             print(f"{name} {dataset} {test_version}: {len(todo)} of {len(examples)} examples to run")
             if not todo:
+                if partial.exists() and not out.exists():  # complete, written before files were compressed
+                    compress_predictions(partial)
                 continue
 
             out.parent.mkdir(parents=True, exist_ok=True)
@@ -111,7 +129,7 @@ def main() -> None:
                 meta_path.write_text(json.dumps(config, indent=2) + "\n")
             start = time.perf_counter()
             every = max(1, len(todo) // 10)  # progress every 10%
-            with open(out, "a", encoding="utf-8") as f:
+            with open(partial, "a", encoding="utf-8") as f:
                 for i, ex in enumerate(todo, 1):
                     spans = detector.detect(ex.text)
                     f.write(json.dumps({"id": ex.id, "spans": spans_to_json(spans)}, ensure_ascii=False) + "\n")
@@ -127,6 +145,7 @@ def main() -> None:
                 "packages": {p: version(p) for p in ("presidio-analyzer", "transformers", "gliner", "torch")},
             }
             meta_path.write_text(json.dumps(meta, indent=2) + "\n")
+            compress_predictions(partial)
 
 
 if __name__ == "__main__":

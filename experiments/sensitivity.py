@@ -14,12 +14,13 @@ Writes results/analysis/sensitivity.md.
 
 import argparse
 import json
+from pathlib import Path
 
 import numpy as np
 
 from baselines.windows import WORD_RE
 from benchmark.analysis import DETECTORS, example_counts, load_comparison, match_counts, scores
-from benchmark.data import ANALYSIS_DIR, ROOT, SOURCES, TEST_DIR, read_jsonl, read_predictions
+from benchmark.data import ANALYSIS_DIR, ROOT, SOURCES, TEST_DIR, find_predictions, read_jsonl, read_predictions
 from benchmark.scoring import f_score, fmt
 
 RULES = ["strict", "same_span", "overlap_same_label", "overlap_any_label"]
@@ -28,12 +29,19 @@ LOW_CUTOFF_COMMAND = ("uv run python experiments/run_benchmark.py gliner --thres
                       "--out data/analysis/predictions --name gliner_cutoff_0.05")
 
 
+def low_cutoff_file(dataset: str) -> Path:
+    """Predictions of the GLiNER run at cut-off 0.05 on one clean test set (compressed when complete)."""
+    return find_predictions(LOW_CUTOFF_RUN.name, dataset, "clean", root=LOW_CUTOFF_RUN.parent)
+
+
 def check_low_cutoff_run() -> None:
     """Stop if the GLiNER run at cut-off 0.05 (needed by S2) is missing or incomplete."""
     for dataset in SOURCES:
-        path = LOW_CUTOFF_RUN / dataset / "clean.jsonl"
+        path = low_cutoff_file(dataset)
         done = set()
-        if path.exists():
+        if path.exists() and path.suffix == ".gz":
+            done = set(read_predictions(path))
+        elif path.exists():
             # A line without its end of line was cut by an interruption: it does not count.
             lines = path.read_text(encoding="utf-8").splitlines(keepends=True)
             done = {json.loads(line)["id"] for line in lines if line.endswith("\n")}
@@ -78,7 +86,7 @@ def s2() -> list[str]:
     for comparison in ("A", "B"):
         for dataset in SOURCES:
             examples, labels, predictions = load_comparison(dataset, comparison)
-            low = read_predictions(LOW_CUTOFF_RUN / dataset / "clean.jsonl")
+            low = read_predictions(low_cutoff_file(dataset))
             bert = float(scores(example_counts(examples, predictions["bert"], labels).sum(axis=(0, 1)))["f2"])
             cells = []
             for c in cutoffs:
