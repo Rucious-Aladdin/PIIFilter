@@ -35,6 +35,7 @@ questions, the scripts and the results are in `README.md`; the documents are in 
 | --- | --- |
 | `docs/proposal/` | the proposal |
 | `docs/presentation/` | the presentations: the proposal one (`proposal_presentation/`: slides and script; `toy_experiment/`: its toy experiment frames) and the final one (`final/`) |
+| `docs/paper/` | the paper (ACL format): LaTeX sources, bibliography, compiled PDF |
 | `docs/reports/<name>/` | one folder per report: `q1/`, `q2_q3/`, `data/` (how the data is made), `train/` (how BERT is trained), `results_tables/`, ... |
 | `docs/private/` | personal notes, drafts and translations (git-ignored) |
 

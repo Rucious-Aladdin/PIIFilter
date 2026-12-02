@@ -1,0 +1,105 @@
+\section{Labels}
+\label{app:labels}
+
+\begin{table*}[h]
+  \centering\footnotesize
+  \begin{tabular}{@{}llll@{}}
+    \toprule
+    Ours & ai4privacy & Nemotron-PII & Gretel \\
+    \midrule
+    \lbl{NAME} & givenname, surname & first\_name, last\_name & name, first\_name, last\_name \\
+    \lbl{EMAIL} & email & email & email \\
+    \lbl{PHONE} & telephonenum & phone\_number & phone\_number \\
+    \lbl{ADDRESS} & buildingnum, street & street\_address & street\_address \\
+    \lbl{DATE\_OF\_BIRTH} & (none) & date\_of\_birth & date\_of\_birth \\
+    \lbl{CARD\_NUMBER} & creditcardnumber & credit\_debit\_card & credit\_card\_number \\
+    \midrule
+    \lbl{DATE} (C) & date & date, date\_of\_birth, date\_time & date, date\_of\_birth, date\_time \\
+    \bottomrule
+  \end{tabular}
+  \caption{Dataset labels mapped to ours; all others are dropped. Comparison C puts every date
+  under \lbl{DATE}. Presidio's classes \textsc{email\_address}, \textsc{phone\_number},
+  \textsc{credit\_card} and \textsc{date\_time}, and BERT's \textsc{person}, \textsc{email\_address},
+  \textsc{phone\_number}, \textsc{location}, \textsc{date\_time} and \textsc{credit\_card}, are
+  mapped to ours, any date to \lbl{DATE\_OF\_BIRTH} (or \lbl{DATE} in C).}
+  \label{tab:labels}
+\end{table*}
+
+\section{Noisy Test Sets}
+\label{app:noise}
+
+Each kind of noise edits only its own places: words of three or more letters (\textit{typo}),
+single spaces between words or words of four or more letters (\textit{space}), words with a
+capital (\textit{case}), \texttt{.,;:!?} followed by a space or the end of the text
+(\textit{punct}, so \texttt{x@y.com} and \texttt{1,234} are never touched), and digit groups
+with separators (\textit{number}: all separators dropped with probability 1/2, otherwise each
+replaced by a space, a hyphen or nothing). Edits are drawn from a generator seeded with the
+seed, the kind and the example id, so a copy does not depend on the other examples. A text
+without a place for a kind is left as it is: the \textit{number} copies change 25\% of the
+ai4privacy examples, 86\% of Nemotron-PII and 67\% of Gretel. The full procedure, with the
+checksum of every file, is part of the released code.
+
+\section{Fine-Tuning}
+\label{app:train}
+
+\begin{table}[h]
+  \centering\footnotesize
+  \begin{tabular}{@{}l>{\raggedright\arraybackslash}p{44mm}@{}}
+    \toprule
+    Setting & Value \\
+    \midrule
+    Base & Gravitee BERT-small, pinned revision \\
+    Data & ai4privacy train, English, minus 5,000 dev \\
+    Records & (a) 115,533; (b) 231,066 \\
+    Noisy copies & mixed, 0.1 edit/word, seed 2 \\
+    Steps, batch & 10,832, 32 (3 passes over clean) \\
+    Optimizer & AdamW, lr $5\cdot10^{-5}$, decay 0.01 \\
+    Schedule & 6\% linear warm-up, linear decay \\
+    Length, precision & 256 tokens, bf16 \\
+    Checkpoint & last step; dev only logged \\
+    Seeds & 0, 1, 2 per version \\
+    Time & about 2 min per run, one GPU \\
+    \bottomrule
+  \end{tabular}
+  \caption{Fine-tuning settings, the same for both versions.}
+  \label{tab:train}
+\end{table}
+
+A token takes the gold span in which its first character falls: \textsc{b-} for the first token of
+a span, \textsc{i-} for the next ones, \textsc{o} outside every span. Our labels are taught as
+BERT's classes (\lbl{NAME} as \textsc{person}, \lbl{ADDRESS} as \textsc{location}, every date as
+\textsc{date\_time}, and so on), so the fine-tuned models are read exactly like the original.
+
+\section{Additional Results}
+\label{app:results}
+
+\begin{table*}[h]
+  \centering\small
+  \input{tables/clean_other}
+  \caption{Micro F2 on the clean test sets in the other comparisons: B (e-mail, phone, date of
+  birth, card number), A-d = A-dates (six labels, every date), B-d = B-dates. Bold: established
+  as better than both other off-the-shelf detectors.}
+  \label{tab:other}
+\end{table*}
+
+\begin{table*}[h]
+  \centering\small
+  \input{tables/q2_leak}
+  \caption{Leak rate (\%) on the clean test set and its change in points on each noisy copy,
+  comparison A (higher is worse). \ns{Gray}: change not established.}
+  \label{tab:noiseleak}
+\end{table*}
+
+\begin{table*}[h]
+  \centering\small
+  \input{tables/q2_f2_dates}
+  \caption{As Table~\ref{tab:noise}, comparison A-dates (every date scored).}
+  \label{tab:noisedates}
+\end{table*}
+
+\begin{table*}[h]
+  \centering\small
+  \input{tables/q3_f2_dates}
+  \caption{As Table~\ref{tab:finetune}, comparison A-dates (every date scored).}
+  \label{tab:finetunedates}
+\end{table*}

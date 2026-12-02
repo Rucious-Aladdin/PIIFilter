@@ -1,0 +1,16 @@
+\begin{abstract}
+A privacy filter that masks personal information (PII) before a prompt reaches a cloud language
+model is only as good as its detector, and prompts are typed fast: with typos, missing spaces and
+lowercase names. We benchmark three detectors that run on a user's CPU, Presidio's rules, a small
+fine-tuned BERT and GLiNER, on three English PII datasets under strict span matching, reporting
+F2 and the share of PII that would leak. We then add five kinds of synthetic typing noise, about
+one edit per ten words, with gold spans that follow every edit, and fine-tune BERT on clean text
+or on clean text plus one noisy copy of each example. Every difference comes with a cluster
+bootstrap interval and a paired randomization test. On clean text GLiNER is the best detector on
+two datasets of three, and rules alone leak 57--87\% of the PII. Missing or extra spaces cost the
+most, then typos; GLiNER loses less than BERT, except on lowercase text. Noise-aware fine-tuning
+wins back two thirds of the loss in its own domain at no meaningful cost on clean text, and is
+better out of domain on clean text too. But fine-tuning on one dataset also teaches its span
+conventions: both fine-tuned versions cut addresses short and fall below the original BERT on a
+dataset that marks whole addresses.
+\end{abstract}

@@ -1,0 +1,69 @@
+\section{Introduction}
+
+People paste their own lives into chatbots: a message to a landlord with a name, an address and a
+phone number, a complaint to a bank with a card number. Once such a prompt reaches a cloud language
+model, the user no longer controls where it is stored or who reads it
+\citep{carlini2021extracting, fortune2023samsung}. A common answer is a filter on the user's
+device (Figure~\ref{fig:pipeline}): a detector finds the PII, each value is replaced by a
+placeholder such as \texttt{<NAME\_1>}, the masked prompt goes to the model, and the values are put
+back into the answer \citep{chen2023has, protectai2023llmguard, langchain2023pii}. Whatever the
+detector misses leaves the device in clear, so the filter is only as good as its detector's recall,
+and a detector that finds half a name still leaks the other half.
+
+\begin{figure}[t]
+  \centering
+  \begin{tikzpicture}[
+      box/.style={draw, rounded corners=2pt, font=\footnotesize, minimum height=6mm, inner sep=3pt, align=center},
+      arr/.style={-{Stealth[length=1.6mm]}, thick},
+      lab/.style={font=\scriptsize, text=black!60}]
+    \node[box] (in) {prompt};
+    \node[box, right=4mm of in, fill=black!8] (det) {detector};
+    \node[box, right=4mm of det] (mask) {mask};
+    \node[box, below=7mm of mask] (llm) {cloud LLM};
+    \node[box, left=4mm of llm] (unmask) {unmask};
+    \node[box, left=4mm of unmask] (out) {answer};
+    \draw[arr] (in) -- (det);
+    \draw[arr] (det) -- (mask);
+    \draw[arr] (mask) -- node[lab, right] {masked prompt} (llm);
+    \draw[arr] (llm) -- (unmask);
+    \draw[arr] (unmask) -- (out);
+    \draw[arr, dashed, black!50] (mask.south west) -- node[lab, above left=-1mm] {mapping} (unmask.north east);
+    \node[draw, dotted, black!40, rounded corners=3pt, fit=(in)(det)(mask)(out)(unmask), inner sep=3pt,
+          label={[lab]above:on the user's device}] {};
+  \end{tikzpicture}
+  \caption{The filter. Only the masked prompt leaves the device; the placeholder-to-value mapping
+  stays on it. This paper studies the detector.}
+  \label{fig:pipeline}
+\end{figure}
+
+Prompts are also typed quickly. Named entity recognition (NER) models break on misspellings
+\citep{belinkov2018synthetic, pruthi2019combating}, on lowercase text
+\citep{mayhew2019ner, bodapati2019robustness} and on small changes to entities and their context
+\citep{lin2021rockner}, and \citet{zafar2026mindthegap} recently showed that ready-made PII
+detectors miss more PII on noisy text. That study used relaxed matching, did not test fine-tuned
+encoders, and did not try a fix. We ask three questions about detectors small enough for a laptop
+CPU:
+
+\begin{description}
+\setlength{\itemsep}{1pt}
+\item[RQ1] On clean text, how do rules (Presidio), a fine-tuned BERT and GLiNER compare at finding
+six kinds of PII?
+\item[RQ2] How much does each lose when the same text contains typing mistakes?
+\item[RQ3] Does fine-tuning BERT on noisy copies of its training data win that loss back, and at
+what cost on clean text?
+\end{description}
+
+\noindent We expected learned detectors to beat rules (H1) with no favourite between BERT and
+GLiNER (H2), learned detectors, and GLiNER most, to resist noise better than rules (H3), and
+noise-aware training to win much of the loss back (H4), as it does for other sequence labelling
+tasks \citep{namysl2020nat}.
+
+Our contributions are: (1)~a benchmark of three detectors on three English datasets under strict
+matching, with a leak rate and with paired tests for every comparison, including a fairer scoring
+of dates for detectors that only know ``any date''; (2)~a noise generator whose gold spans follow
+every edit, never crossing a span edge or merging two values, and 36 noisy test sets made with it;
+(3)~a controlled noise-aware fine-tuning study with three seeds per version and out-of-domain
+evaluation; and (4)~an analysis showing that, out of domain, the span conventions of the training
+data matter more than the noise. Code, test-set generators, predictions and the six fine-tuned
+models are public.\footnote{Models: \texttt{huggingface.co/blue2959}, named
+\texttt{Llama-ai4privacy-piiguard-bert-*} as the license of their training data asks.}

@@ -27,7 +27,7 @@ def tracked(*paths: str) -> list[str]:
 
 
 @pytest.mark.parametrize("path", ["docs/reports/q2_q3/q2_q3_report_en.md", "docs/proposal/x.docx",
-                                  "docs/reports/data/data_generation.pdf", "docs/reports/train/training_procedure.tex",
+                                  "docs/reports/data/data_generation.pdf", "docs/paper/paper.tex", "docs/reports/train/training_procedure.tex",
                                   "docs/presentation/toy_experiment/preview.tex", "docs/private/notes/a.md",
                                   "docs/README.md", "experiments/analyze/score.py"])
 def test_allowed(path):
