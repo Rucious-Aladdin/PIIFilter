@@ -10,7 +10,8 @@ Two users:
 The layout:
     docs/README.md                      the index (the rules for Claude are in CLAUDE.md)
     docs/proposal/...                   the proposal
-    docs/presentation/...               the proposal presentation (slides, script, toy experiment)
+    docs/presentation/...               the presentations (slides, scripts, toy experiment frames)
+    docs/paper/...                      the paper (ACL format: LaTeX sources and PDF)
     docs/reports/<report>/...           one folder per report (q1, q2_q3, data, train, results_tables, ...)
     docs/private/...                    personal notes and translations, git-ignored
 Old places that must not come back: reports/, slides/, docs/q1_report/, docs/results_tables/.
@@ -23,7 +24,7 @@ import sys
 from pathlib import PurePosixPath
 
 TOP_FILES = {"README.md"}
-TOP_FOLDERS = {"proposal", "presentation", "reports", "private"}
+TOP_FOLDERS = {"proposal", "presentation", "paper", "reports", "private"}
 REPORT_NAME = re.compile(r"^[a-z0-9]+(?:_[a-z0-9]+)*$")  # q1, q2_q3, data, train, results_tables
 MOVED = {  # old place -> new place
     "reports": "docs/private",
@@ -45,10 +46,10 @@ def check(path: str) -> str | None:
     if len(parts) == 2:
         if parts[1] in TOP_FILES:
             return None
-        return (f"no loose files in docs/: put {parts[1]} in docs/proposal/, docs/presentation/, "
+        return (f"no loose files in docs/: put {parts[1]} in docs/proposal/, docs/presentation/, docs/paper/, "
                 "docs/reports/<report>/ or docs/private/ (see docs/README.md).")
     if parts[1] not in TOP_FOLDERS:
-        return (f"docs/{parts[1]}/ is not part of the layout. Use docs/proposal/, docs/presentation/, "
+        return (f"docs/{parts[1]}/ is not part of the layout. Use docs/proposal/, docs/presentation/, docs/paper/, "
                 "docs/reports/<report>/ or docs/private/ (see docs/README.md).")
     if parts[1] == "reports":
         if len(parts) == 3:

@@ -9,10 +9,15 @@ document docs/reports/results_tables/results_tables.tex inputs them:
     cd docs/reports/results_tables && latexmk -pdf results_tables.tex
 
 The tables hold numbers and model names only. Every other word is a macro (\\hModel,
-\\kTypo, ...) that the document defines, so the same tables serve a translated document.
+\\kTypo, ...) that the document defines, so the same tables serve a translated document and
+the paper:
+
+    uv run python experiments/report/results_tables.py --out docs/paper/tables
 """
 
+import argparse
 import json
+from pathlib import Path
 
 from benchmark.data import ANALYSIS_DIR, ROOT
 from benchmark.names import DATASET_NAMES as DATASETS
@@ -194,6 +199,10 @@ def won_back_table() -> None:
 
 
 def main() -> None:
+    global OUT
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--out", type=Path, default=OUT, help=f"folder of the tables (default: {OUT.relative_to(ROOT)})")
+    OUT = parser.parse_args().out
     check_question_1()
     clean_table()
     other_comparisons_table()

@@ -23,6 +23,7 @@ three English datasets, and asks three questions:
   [results_tables.pdf](docs/reports/results_tables/results_tables.pdf).
 - How every data file is made, with checksums: [data_generation.pdf](docs/reports/data/data_generation.pdf).
   How BERT is fine-tuned: [training_procedure.pdf](docs/reports/train/training_procedure.pdf).
+- Paper (ACL format, draft): [docs/paper/paper.pdf](docs/paper/paper.pdf).
 - Proposal, presentations and every other document: [docs/README.md](docs/README.md).
 
 ## Setup
@@ -57,7 +58,7 @@ experiments/        the scripts, by stage (each one starts with its usage)
   prepare/          download the datasets, draw the test sets, make the noisy copies and the training data
   run/              run a detector, choose GLiNER's cut-off, fine-tune BERT, time the detectors
   analyze/          score, intervals and tests, sensitivity, contamination, summaries
-  report/           tables of the paper and of the results PDF
+  report/           tables and figure of the paper and of the results PDF
   demo/             toy experiment and demo of the whole filter, with their prompts
 results/            outputs, in git: predictions (.jsonl.gz), scores, analyses, tables, training records
 data/, models/      datasets, test sets and fine-tuned weights (git-ignored, rebuilt by the scripts)

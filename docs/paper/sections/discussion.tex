@@ -1,0 +1,67 @@
+\section{Discussion}
+
+\begin{table}[t]
+  \centering\footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{@{}lp{26mm}p{40mm}@{}}
+    \toprule
+    & Expected & Found \\
+    \midrule
+    H1 & Learned detectors beat rules & \textbf{Yes.} Rules leak 57--87\% of the PII. \\
+    H2 & BERT and GLiNER level & \textbf{No:} GLiNER leads on 2 datasets of 3. \\
+    H3 & Learned detectors, GLiNER most, resist noise & \textbf{Partly.} GLiNER beats BERT except on lowercase; rules break on number formats. \\
+    H4 & Noisy copies win the loss back & \textbf{Yes:} 2/3 in domain, and better on other data, clean included. \\
+    \bottomrule
+  \end{tabular}
+  \caption{The hypotheses of the introduction against the results.}
+  \label{tab:hypotheses}
+\end{table}
+
+Table~\ref{tab:hypotheses} sums up the four hypotheses. Below, we look at why the results came out
+this way.
+
+\paragraph{Why spaces and typos.}
+A word glued to its neighbour or split in two changes the tokens a model sees, so the predicted
+edges move and strict matching counts a miss, even when the value is found in part. The edits do
+not need to touch the value: on Nemotron-PII and Gretel only 2--4\% of the space edits fall inside
+a PII value, yet BERT loses about 0.07 F2 there. GLiNER loses less, plausibly because it scores
+whole spans rather than tagging token by token, except when the cue it relies on, the capital
+letter, disappears.
+
+\paragraph{Span conventions decide transfer.}
+\label{sec:conventions}
+Why do both fine-tuned versions fall below the original BERT on Gretel (0.51--0.53 against
+0.72)? Table~\ref{tab:perlabel} breaks the scores down by label: mostly through addresses (2,322 of Gretel's 8,384 gold values): their F2 falls from 0.80
+for the original BERT to 0.13 for both versions. ai4privacy marks only the building number and
+the street as an address; city, zip code and flat number are other labels. The fine-tuned models
+learned these short edges: of Gretel's gold addresses, version (a) (seed 0) predicts 55\% shorter
+than the gold and splits 20\% into pieces, and misses only 10\%. The rest of each address stays
+unmasked, which the leak rate shows (Table~\ref{tab:wonback}). E-mails behave the same way: no
+ai4privacy e-mail has a dot before the \texttt{@} (0 of 13,282), and both versions split addresses
+such as \texttt{first.last@domain}, which the original BERT tags whole. Without names and addresses
+(comparison B), both versions are \emph{above} the original BERT on Gretel (0.507 and 0.524
+against 0.459). The original BERT also had a head start: its training data includes Gretel
+documents from the same generator. Noise-aware training does not fix conventions, but it halves
+some of their cost (Nemotron-PII e-mails: F2 0.63 for (a), 0.82 for (b)).
+
+\begin{table*}[t]
+  \centering\small
+  \input{tables/per_label}
+  \caption{Micro F2 per label on the clean test sets (comparison A; fine-tuned versions: mean of
+  three seeds). ai4privacy has no birth-date label. Point estimates, not tested per label.}
+  \label{tab:perlabel}
+\end{table*}
+
+\paragraph{Noise as a regulariser.}
+Out of domain, version (b) is better even on clean text. The dev losses suggest why: during
+training, the loss of version (a) on the noisy dev set rises from 0.095 to 0.134 while its clean
+dev loss falls, in all three seeds; it fits the clean spelling of its training data more and more.
+Version (b) improves on both dev sets. The noisy copies seem to keep the model from relying on
+surface details of one dataset, as data augmentation does elsewhere.
+
+\paragraph{Cost on the device.}
+On a laptop CPU (8 cores), Presidio takes a few milliseconds per text and BERT 11--68\,ms, with
+0.7--0.8\,GB of memory; GLiNER takes 0.16--1.1\,s and 3.1\,GB. All three mask at most 1.6\% of
+the characters outside any gold value. GLiNER is the most accurate and the most robust to typos
+and spaces, but more than ten times slower than BERT; a noise-aware BERT trained on data with the right span
+conventions is the cheaper choice when latency matters.

@@ -1,0 +1,82 @@
+% PIIGuard paper, ACL format (long paper: 8 pages of content, then unlimited references,
+% Limitations, Ethics statement and appendices). Build: see README.md in this folder.
+%   uv run python experiments/report/results_tables.py --out docs/paper/tables   # the result tables
+%   cd docs/paper && latexmk -pdf paper.tex
+\documentclass[11pt]{article}
+
+% "preprint": names and page numbers (draft). "review": anonymous, with line numbers.
+% Plain \usepackage{acl}: final version, without page numbers.
+\usepackage[preprint]{acl}
+
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{inconsolata}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit}
+
+% ---------------------------------------------------------------
+% Words used by the generated tables (tables/*.tex, written by
+% experiments/report/results_tables.py; the same files serve docs/reports/results_tables/)
+% ---------------------------------------------------------------
+\definecolor{faint}{gray}{0.55}
+\newcommand{\ns}[1]{\textcolor{faint}{#1}}            % not established
+\newcommand{\refv}[1]{\textcolor{faint}{\textit{#1}}} % reference row, not tested
+\newcommand{\hDataset}{Dataset}
+\newcommand{\hModel}{Model}
+\newcommand{\hCI}{{\tiny[95\% CI]}}
+\newcommand{\hLeak}{Leak\%}
+\newcommand{\hClean}{clean}
+\newcommand{\hChange}{change on the noisy copy}
+\newcommand{\hGap}{BERT $-$ GLiNER}
+\newcommand{\hDiff}{\textit{difference}}
+\newcommand{\hLossMixed}{Loss on mixed}
+\newcommand{\hWonMixed}{Won back on mixed (share)}
+\newcommand{\hCleanCost}{Cost on clean}
+\newcommand{\hLeakMixed}{Leak on mixed (\%)}
+\newcommand{\cB}{B}
+\newcommand{\cAd}{A-d}
+\newcommand{\cBd}{B-d}
+\newcommand{\mFTclean}{BERT-FT clean}
+\newcommand{\mFTnoisy}{BERT-FT clean+noisy}
+\newcommand{\mOriginal}{\refv{BERT (original)}}
+\newcommand{\kTypo}{typo}
+\newcommand{\kSpace}{space}
+\newcommand{\kCase}{case}
+\newcommand{\kPunct}{punct}
+\newcommand{\kNumber}{number}
+\newcommand{\kMixed}{mixed}
+
+\newcommand{\lbl}[1]{\textsc{\MakeLowercase{#1}}} % a label: \lbl{NAME}
+
+\title{PIIGuard: What Typing Noise Costs PII Detectors,\\ and How Much Noise-Aware Fine-Tuning Wins Back}
+
+\author{Louis Lenoble \and Sunho Cha \and Suseong Kim \\
+  POSTECH, CSED490E Introduction to Natural Language Processing}
+
+\begin{document}
+\maketitle
+
+\input{sections/abstract}
+\input{sections/introduction}
+\input{sections/related_work}
+\input{sections/method}
+\input{sections/results}
+\input{sections/discussion}
+\input{sections/conclusion}
+
+\input{sections/limitations}
+
+\bibliography{references}
+
+\appendix
+\input{sections/appendix}
+
+\end{document}

@@ -1,0 +1,554 @@
+% Bibliography of the PII Filter project.
+% It covers every source cited in the slides and in ../NLP_project_draft.md.
+% The draft has its own reference list, numbered in order of appearance;
+% here the entries are grouped by theme..
+
+% ---------------------------------------------------------------
+% NER
+% ---------------------------------------------------------------
+
+@book{jurafsky2025slp,
+  author    = {Jurafsky, Daniel and Martin, James H.},
+  title     = {Speech and Language Processing},
+  edition   = {3rd (draft)},
+  year      = {2025},
+  note      = {Chapter ``Sequence Labeling for Parts of Speech and Named Entities''},
+  url       = {https://web.stanford.edu/~jurafsky/slp3/}
+}
+
+@inproceedings{grishman1996muc6,
+  author    = {Grishman, Ralph and Sundheim, Beth},
+  title     = {Message Understanding Conference-6: A Brief History},
+  booktitle = {Proceedings of the 16th International Conference on Computational Linguistics (COLING)},
+  year      = {1996},
+  pages     = {466--471},
+  url       = {https://aclanthology.org/C96-1079/}
+}
+
+@incollection{hobbs1997fastus,
+  author    = {Hobbs, Jerry R. and Appelt, Douglas E. and Bear, John and Israel, David and Kameyama, Megumi and Stickel, Mark E. and Tyson, Mabry},
+  title     = {{FASTUS}: A Cascaded Finite-State Transducer for Extracting Information from Natural-Language Text},
+  booktitle = {Finite-State Language Processing},
+  editor    = {Roche, Emmanuel and Schabes, Yves},
+  publisher = {MIT Press},
+  year      = {1997},
+  pages     = {383--406}
+}
+
+@inproceedings{bikel1997nymble,
+  author    = {Bikel, Daniel M. and Miller, Scott and Schwartz, Richard and Weischedel, Ralph},
+  title     = {Nymble: a High-Performance Learning Name-finder},
+  booktitle = {Fifth Conference on Applied Natural Language Processing (ANLP)},
+  year      = {1997},
+  pages     = {194--201},
+  url       = {https://aclanthology.org/A97-1029/}
+}
+
+@inproceedings{hammerton2003lstm,
+  author    = {Hammerton, James},
+  title     = {Named Entity Recognition with Long Short-Term Memory},
+  booktitle = {Proceedings of the Seventh Conference on Natural Language Learning at HLT-NAACL 2003},
+  year      = {2003},
+  pages     = {172--175},
+  url       = {https://aclanthology.org/W03-0426/}
+}
+
+@inproceedings{tjongkimsang2003conll,
+  author    = {Tjong Kim Sang, Erik F. and De Meulder, Fien},
+  title     = {Introduction to the {CoNLL}-2003 Shared Task: Language-Independent Named Entity Recognition},
+  booktitle = {Proceedings of the Seventh Conference on Natural Language Learning at HLT-NAACL 2003},
+  year      = {2003},
+  pages     = {142--147},
+  url       = {https://aclanthology.org/W03-0419/}
+}
+
+@article{hochreiter1997lstm,
+  author    = {Hochreiter, Sepp and Schmidhuber, J{\"u}rgen},
+  title     = {Long Short-Term Memory},
+  journal   = {Neural Computation},
+  volume    = {9},
+  number    = {8},
+  pages     = {1735--1780},
+  year      = {1997}
+}
+
+@article{graves2005bilstm,
+  author    = {Graves, Alex and Schmidhuber, J{\"u}rgen},
+  title     = {Framewise Phoneme Classification with Bidirectional {LSTM} and Other Neural Network Architectures},
+  journal   = {Neural Networks},
+  volume    = {18},
+  number    = {5--6},
+  pages     = {602--610},
+  year      = {2005}
+}
+
+@inproceedings{lafferty2001crf,
+  author    = {Lafferty, John and McCallum, Andrew and Pereira, Fernando},
+  title     = {Conditional Random Fields: Probabilistic Models for Segmenting and Labeling Sequence Data},
+  booktitle = {Proceedings of the 18th International Conference on Machine Learning (ICML)},
+  year      = {2001},
+  pages     = {282--289}
+}
+
+@misc{huang2015bilstmcrf,
+  author    = {Huang, Zhiheng and Xu, Wei and Yu, Kai},
+  title     = {Bidirectional {LSTM-CRF} Models for Sequence Tagging},
+  year      = {2015},
+  note      = {arXiv:1508.01991},
+  url       = {https://arxiv.org/abs/1508.01991}
+}
+
+@inproceedings{lample2016ner,
+  author    = {Lample, Guillaume and Ballesteros, Miguel and Subramanian, Sandeep and Kawakami, Kazuya and Dyer, Chris},
+  title     = {Neural Architectures for Named Entity Recognition},
+  booktitle = {Proceedings of NAACL-HLT 2016},
+  year      = {2016},
+  pages     = {260--270},
+  url       = {https://aclanthology.org/N16-1030/}
+}
+
+@inproceedings{akbik2018flair,
+  author    = {Akbik, Alan and Blythe, Duncan and Vollgraf, Roland},
+  title     = {Contextual String Embeddings for Sequence Labeling},
+  booktitle = {Proceedings of the 27th International Conference on Computational Linguistics (COLING)},
+  year      = {2018},
+  pages     = {1638--1649},
+  url       = {https://aclanthology.org/C18-1139/}
+}
+
+@inproceedings{devlin2019bert,
+  author    = {Devlin, Jacob and Chang, Ming-Wei and Lee, Kenton and Toutanova, Kristina},
+  title     = {{BERT}: Pre-training of Deep Bidirectional Transformers for Language Understanding},
+  booktitle = {Proceedings of NAACL-HLT 2019},
+  year      = {2019},
+  pages     = {4171--4186},
+  url       = {https://aclanthology.org/N19-1423/}
+}
+
+@misc{wang2023gptner,
+  author    = {Wang, Shuhe and others},
+  title     = {{GPT-NER}: Named Entity Recognition via Large Language Models},
+  year      = {2023},
+  note      = {arXiv:2304.10428},
+  url       = {https://arxiv.org/abs/2304.10428}
+}
+
+@inproceedings{zaratiana2024gliner,
+  author    = {Zaratiana, Urchade and Tomeh, Nadi and Holat, Pierre and Charnois, Thierry},
+  title     = {{GLiNER}: Generalist Model for Named Entity Recognition using Bidirectional Transformer},
+  booktitle = {Proceedings of NAACL-HLT 2024},
+  year      = {2024},
+  note      = {arXiv:2311.08526},
+  url       = {https://arxiv.org/abs/2311.08526}
+}
+
+% ---------------------------------------------------------------
+% PII detection and masking
+% ---------------------------------------------------------------
+
+@techreport{mccallister2010pii,
+  author      = {McCallister, Erika and Grance, Tim and Scarfone, Karen},
+  title       = {Guide to Protecting the Confidentiality of Personally Identifiable Information ({PII})},
+  institution = {National Institute of Standards and Technology},
+  number      = {NIST Special Publication 800-122},
+  year        = {2010},
+  url         = {https://doi.org/10.6028/NIST.SP.800-122}
+}
+
+@misc{gdpr2016,
+  author    = {{European Union}},
+  title     = {General Data Protection Regulation ({Regulation (EU) 2016/679}), Article 4(1)},
+  year      = {2016},
+  url       = {https://eur-lex.europa.eu/eli/reg/2016/679/oj}
+}
+
+@inproceedings{lison2021anonymisation,
+  author    = {Lison, Pierre and Pil{\'a}n, Ildik{\'o} and S{\'a}nchez, David and Batet, Montserrat and {\O}vrelid, Lilja},
+  title     = {Anonymisation Models for Text Data: State of the Art, Challenges and Future Directions},
+  booktitle = {Proceedings of ACL-IJCNLP 2021},
+  year      = {2021},
+  url       = {https://aclanthology.org/2021.acl-long.323/}
+}
+
+@misc{presidio,
+  author    = {{Microsoft}},
+  title     = {Presidio: Data Protection and De-identification {SDK}},
+  note      = {Python package presidio-analyzer; used as our regex baseline (rule-based recognizers only)},
+  url       = {https://github.com/microsoft/presidio}
+}
+
+@misc{gravitee2026bertpii,
+  author       = {{Gravitee}},
+  title        = {bert-small-pii-detection},
+  year         = {2026},
+  howpublished = {Hugging Face model},
+  note         = {BERT-small fine-tuned for PII token classification (25 classes, Presidio label names); used as our BERT model},
+  url          = {https://huggingface.co/gravitee-io/bert-small-pii-detection}
+}
+
+@misc{zaratiana2024glinerpii,
+  author       = {Zaratiana, Urchade},
+  title        = {gliner\_multi\_pii-v1},
+  year         = {2024},
+  howpublished = {Hugging Face model},
+  note         = {GLiNER model fine-tuned for PII detection; used as our GLiNER model},
+  url          = {https://huggingface.co/urchade/gliner_multi_pii-v1}
+}
+
+@inproceedings{chiticariu2013rulebased,
+  author    = {Chiticariu, Laura and Li, Yunyao and Reiss, Frederick R.},
+  title     = {Rule-Based Information Extraction is Dead! Long Live Rule-Based Information Extraction Systems!},
+  booktitle = {Proceedings of EMNLP 2013},
+  year      = {2013},
+  url       = {https://aclanthology.org/D13-1079/}
+}
+
+@misc{chong2024casper,
+  author    = {Chong, Chun Jie and Hou, Chenxi and Yao, Zhihao and Talebi, Seyed Mohammadjavad Seyed},
+  title     = {Casper: Prompt Sanitization for Protecting User Privacy in Web-Based Large Language Models},
+  year      = {2024},
+  note      = {arXiv:2408.07004},
+  url       = {https://arxiv.org/abs/2408.07004}
+}
+
+@misc{litellm_presidio,
+  author       = {{LiteLLM}},
+  title        = {Presidio {PII} Masking},
+  howpublished = {Documentation},
+  note         = {Mask and unmask steps as a gateway setting; see also issue 42476 on placeholders left in streamed answers},
+  url          = {https://docs.litellm.ai/docs/tutorials/presidio_pii_masking}
+}
+
+@misc{iiiorg_piiranha,
+  author       = {{iiiorg}},
+  title        = {piiranha-v1-detect-personal-information},
+  howpublished = {Hugging Face model},
+  note         = {mDeBERTa-v3 trained on ai4privacy pii-masking-400k; alternative considered for the BERT detector},
+  url          = {https://huggingface.co/iiiorg/piiranha-v1-detect-personal-information}
+}
+
+@misc{phuc2026piibilstm,
+  author       = {{Phuc2005}},
+  title        = {pii-bilstm-crf-ner},
+  year         = {2026},
+  howpublished = {Hugging Face model},
+  note         = {Vietnamese Bi-LSTM-CRF for PII; the only models of this kind we found},
+  url          = {https://huggingface.co/Phuc2005/pii-bilstm-crf-ner}
+}
+
+@article{pilan2022tab,
+  author    = {Pil{\'a}n, Ildik{\'o} and Lison, Pierre and {\O}vrelid, Lilja and Papadopoulou, Anthi and S{\'a}nchez, David and Batet, Montserrat},
+  title     = {The Text Anonymization Benchmark ({TAB}): A Dedicated Corpus and Evaluation Framework for Text Anonymization},
+  journal   = {Computational Linguistics},
+  volume    = {48},
+  number    = {4},
+  pages     = {1053--1101},
+  year      = {2022},
+  url       = {https://aclanthology.org/2022.cl-4.19/}
+}
+
+@misc{ai4privacy,
+  author    = {{Ai4Privacy}},
+  title     = {pii-masking datasets},
+  url       = {https://huggingface.co/ai4privacy}
+}
+
+@misc{chen2023has,
+  author    = {Chen, Yu and Li, Tingxin and Liu, Huiming and Yu, Yang},
+  title     = {Hide and Seek ({HaS}): A Lightweight Framework for Prompt Privacy Protection},
+  year      = {2023},
+  note      = {arXiv:2309.03057},
+  url       = {https://arxiv.org/abs/2309.03057}
+}
+
+@inproceedings{li2025papillon,
+  author    = {Li, Siyan and Raghuram, Vethavikashini Chithrra and Khattab, Omar and Hirschberg, Julia and Yu, Zhou},
+  title     = {{PAPILLON}: Privacy Preservation from Internet-based and Local Language Model Ensembles},
+  booktitle = {Proceedings of NAACL-HLT 2025},
+  year      = {2025},
+  note      = {arXiv:2410.17127},
+  url       = {https://arxiv.org/abs/2410.17127}
+}
+
+@misc{privateai2023privategpt,
+  author       = {{Private AI}},
+  title        = {Introducing {PrivateGPT}},
+  year         = {2023},
+  note         = {Redacts PII from prompts sent to ChatGPT and re-populates it in the answer},
+  url          = {https://www.private-ai.com/en/2023/05/01/introducing-privategpt/}
+}
+
+@misc{langchain2023pii,
+  author       = {{LangChain}},
+  title        = {Handling {PII} data in {LangChain}},
+  year         = {2023},
+  note         = {PresidioReversibleAnonymizer: anonymize the prompt, de-anonymize the answer with a mapping},
+  url          = {https://www.langchain.com/blog/handling-pii-data-in-langchain}
+}
+
+@misc{protectai2023llmguard,
+  author       = {{Protect AI}},
+  title        = {{LLM Guard}: Anonymize and Deanonymize scanners},
+  year         = {2023},
+  note         = {Placeholders stored in a vault and swapped back in the model output},
+  url          = {https://protectai.github.io/llm-guard/output_scanners/deanonymize/}
+}
+
+@inproceedings{zhou2025rescriber,
+  author       = {Zhou, Jijie and Xu, Eryue and Wu, Yaoyao and Li, Tianshi},
+  title        = {Rescriber: Smaller-{LLM}-Powered User-Led Data Minimization for {LLM}-Based Chatbots},
+  booktitle    = {Proceedings of the CHI Conference on Human Factors in Computing Systems},
+  year         = {2025},
+  note         = {arXiv:2410.11876},
+  url          = {https://arxiv.org/abs/2410.11876}
+}
+
+% ---------------------------------------------------------------
+% Motivation
+% ---------------------------------------------------------------
+
+@inproceedings{carlini2021extracting,
+  author    = {Carlini, Nicholas and others},
+  title     = {Extracting Training Data from Large Language Models},
+  booktitle = {30th USENIX Security Symposium},
+  year      = {2021},
+  note      = {arXiv:2012.07805},
+  url       = {https://arxiv.org/abs/2012.07805}
+}
+
+@misc{openai2023outage,
+  author    = {{OpenAI}},
+  title     = {March 20 {ChatGPT} outage: Here's what happened},
+  year      = {2023},
+  url       = {https://openai.com/blog/march-20-chatgpt-outage}
+}
+
+@misc{dataguidance2024garante,
+  author    = {{DataGuidance}},
+  title     = {Italy: Garante fines {OpenAI} 15M euros for {GDPR} non-compliance in management of {ChatGPT}},
+  year      = {2024},
+  url       = {https://www.dataguidance.com/news/italy-garante-fines-openai-eu15m-gdpr-non-compliance}
+}
+
+@misc{yahoo2026garanteannulled,
+  author    = {{Yahoo Finance}},
+  title     = {Italian court scraps 15-million-euro privacy watchdog fine on {ChatGPT}-maker {OpenAI}},
+  year      = {2026},
+  note      = {News agency report, March 2026},
+  url       = {https://finance.yahoo.com/sectors/technology/articles/italian-court-scraps-15-million-125926950.html}
+}
+
+@misc{fortune2023samsung,
+  author    = {{Fortune}},
+  title     = {Samsung bans employee use of {ChatGPT} after data leak},
+  year      = {2023},
+  url       = {https://fortune.com/2023/05/02/samsung-bans-employee-use-chatgpt-data-leak}
+}
+
+@misc{cyberhaven2023,
+  author    = {{Cyberhaven}},
+  title     = {11\% of data employees paste into {ChatGPT} is confidential},
+  year      = {2023},
+  url       = {https://www.cyberhaven.com/blog/4-2-of-workers-have-pasted-company-data-into-chatgpt}
+}
+
+@article{kanter2023jama,
+  author    = {Kanter, Genevieve P. and Packel, Eric A.},
+  title     = {Health Care Privacy Risks of {AI} Chatbots},
+  journal   = {JAMA},
+  volume    = {330},
+  number    = {4},
+  pages     = {311--312},
+  year      = {2023},
+  url       = {https://jamanetwork.com/journals/jama/fullarticle/2807169}
+}
+
+@misc{hhs2012deidentification,
+  author    = {{U.S. Department of Health and Human Services}},
+  title     = {Guidance Regarding Methods for De-identification of Protected Health Information in Accordance with the {HIPAA} Privacy Rule},
+  year      = {2012},
+  url       = {https://www.hhs.gov/hipaa/for-professionals/privacy/special-topics/de-identification/index.html}
+}
+
+@article{stubbs2015i2b2,
+  author    = {Stubbs, Amber and Kotfila, Christopher and Uzuner, {\"O}zlem},
+  title     = {Automated systems for the de-identification of longitudinal clinical narratives: Overview of 2014 i2b2/{UTHealth} shared task Track 1},
+  journal   = {Journal of Biomedical Informatics},
+  volume    = {58},
+  year      = {2015}
+}
+
+@inproceedings{mireshghallah2024trust,
+  author    = {Mireshghallah, Niloofar and Antoniak, Maria and More, Yash and Choi, Yejin and Farnadi, Golnoosh},
+  title     = {Trust No Bot: Discovering Personal Disclosures in Human-{LLM} Conversations in the Wild},
+  booktitle = {Conference on Language Modeling (COLM)},
+  year      = {2024},
+  note      = {arXiv:2407.11438},
+  url       = {https://arxiv.org/abs/2407.11438}
+}
+
+@inproceedings{zhang2024fairgame,
+  author    = {Zhang, Zhiping and others},
+  title     = {``It's a Fair Game'', or Is It? Examining How Users Navigate Disclosure Risks and Benefits When Using {LLM}-Based Conversational Agents},
+  booktitle = {Proceedings of the CHI Conference on Human Factors in Computing Systems},
+  year      = {2024},
+  note      = {arXiv:2309.11653},
+  url       = {https://arxiv.org/abs/2309.11653}
+}
+
+% ---------------------------------------------------------------
+% Evaluation datasets (citation blocks taken from the dataset cards)
+% ---------------------------------------------------------------
+
+@misc{ai4privacy2025open500k,
+  author       = {{Ai4Privacy}},
+  title        = {Open {PII} Masking 500k Dataset},
+  year         = {2025},
+  howpublished = {Hugging Face},
+  note         = {doi:10.57967/hf/4852},
+  url          = {https://huggingface.co/datasets/ai4privacy/open-pii-masking-500k-ai4privacy}
+}
+
+@misc{steier2025nemotronpii,
+  author       = {Steier, Amy and Manoel, Andre and Haushalter, Alexa and Van Segbroeck, Maarten},
+  title        = {{Nemotron-PII}: Synthesized Data for Privacy-Preserving {AI}},
+  year         = {2025},
+  howpublished = {NVIDIA, Hugging Face},
+  url          = {https://huggingface.co/datasets/nvidia/Nemotron-PII}
+}
+
+@misc{watson2024gretelfinance,
+  author       = {Watson, Alex and Meyer, Yev and Van Segbroeck, Maarten and Grossman, Matthew and Torbey, Sami and Mlocek, Piotr and Greco, Johnny},
+  title        = {{Synthetic-PII-Financial-Documents-North-America}: A synthetic dataset for training language models to label and detect {PII} in domain specific formats},
+  year         = {2024},
+  howpublished = {Gretel.ai, Hugging Face},
+  url          = {https://huggingface.co/datasets/gretelai/synthetic_pii_finance_multilingual}
+}
+
+% ---------------------------------------------------------------
+% Final presentation: related work and the arguments of our hypotheses
+% ---------------------------------------------------------------
+
+@misc{uppala2026opf,
+  author       = {Uppala, R.},
+  title        = {{OpenAI} Privacy Filter: A Cross-Lingual, Cross-Domain {PII} Evaluation Across 32 Benchmarks},
+  year         = {2026},
+  note         = {arXiv:2608.02616},
+  url          = {https://arxiv.org/abs/2608.02616}
+}
+
+@misc{zafar2026mindthegap,
+  author       = {Zafar, A. and Nowaczyk, S.},
+  title        = {Mind the Gap: Robustness Risks in {PII} Detection Systems},
+  year         = {2026},
+  note         = {arXiv:2609.03464},
+  url          = {https://arxiv.org/abs/2609.03464}
+}
+
+@inproceedings{hendrycks2020pretrained,
+  author       = {Hendrycks, Dan and Liu, Xiaoyuan and Wallace, Eric and Dziedzic, Adam and Krishnan, Rishabh and Song, Dawn},
+  title        = {Pretrained Transformers Improve Out-of-Distribution Robustness},
+  booktitle    = {Proceedings of the 58th Annual Meeting of the Association for Computational Linguistics (ACL)},
+  year         = {2020},
+  url          = {https://aclanthology.org/2020.acl-main.244}
+}
+
+@misc{he2021debertav3,
+  author       = {He, Pengcheng and Gao, Jianfeng and Chen, Weizhu},
+  title        = {{DeBERTaV3}: Improving {DeBERTa} using {ELECTRA}-Style Pre-Training with Gradient-Disentangled Embedding Sharing},
+  year         = {2021},
+  note         = {arXiv:2111.09543},
+  url          = {https://arxiv.org/abs/2111.09543}
+}
+
+@inproceedings{namysl2020nat,
+  author       = {Namysl, Marcin and Behnke, Sven and K{\"o}hler, Joachim},
+  title        = {{NAT}: Noise-Aware Training for Robust Neural Sequence Labeling},
+  booktitle    = {Proceedings of the 58th Annual Meeting of the Association for Computational Linguistics (ACL)},
+  pages        = {1501--1517},
+  year         = {2020}
+}
+
+% ---------------------------------------------------------------
+% Added for the paper: robustness of NER to noise, statistical methods
+% ---------------------------------------------------------------
+
+@inproceedings{belinkov2018synthetic,
+  author       = {Belinkov, Yonatan and Bisk, Yonatan},
+  title        = {Synthetic and Natural Noise Both Break Neural Machine Translation},
+  booktitle    = {International Conference on Learning Representations (ICLR)},
+  year         = {2018},
+  url          = {https://openreview.net/forum?id=BJ8vJebC-}
+}
+
+@inproceedings{pruthi2019combating,
+  author       = {Pruthi, Danish and Dhingra, Bhuwan and Lipton, Zachary C.},
+  title        = {Combating Adversarial Misspellings with Robust Word Recognition},
+  booktitle    = {Proceedings of the 57th Annual Meeting of the Association for Computational Linguistics (ACL)},
+  year         = {2019},
+  doi          = {10.18653/v1/P19-1561}
+}
+
+@inproceedings{mayhew2019ner,
+  author       = {Mayhew, Stephen and Tsygankova, Tatiana and Roth, Dan},
+  title        = {ner and pos when nothing is capitalized},
+  booktitle    = {Proceedings of the 2019 Conference on Empirical Methods in Natural Language Processing and the 9th International Joint Conference on Natural Language Processing (EMNLP-IJCNLP)},
+  year         = {2019}
+}
+
+@inproceedings{bodapati2019robustness,
+  author       = {Bodapati, Sravan and Yun, Hyokun and Al-Onaizan, Yaser},
+  title        = {Robustness to Capitalization Errors in Named Entity Recognition},
+  booktitle    = {Proceedings of the 5th Workshop on Noisy User-generated Text (W-NUT)},
+  year         = {2019}
+}
+
+@inproceedings{lin2021rockner,
+  author       = {Lin, Bill Yuchen and Gao, Wenyang and Yan, Jun and Moreno, Ryan and Ren, Xiang},
+  title        = {{RockNER}: A Simple Method to Create Adversarial Examples for Evaluating the Robustness of Named Entity Recognition Models},
+  booktitle    = {Proceedings of the 2021 Conference on Empirical Methods in Natural Language Processing (EMNLP)},
+  pages        = {3728--3737},
+  year         = {2021}
+}
+
+@book{efron1993bootstrap,
+  author       = {Efron, Bradley and Tibshirani, Robert J.},
+  title        = {An Introduction to the Bootstrap},
+  publisher    = {Chapman \& Hall},
+  year         = {1993}
+}
+
+@article{field2007bootstrapping,
+  author       = {Field, Christopher A. and Welsh, Alan H.},
+  title        = {Bootstrapping Clustered Data},
+  journal      = {Journal of the Royal Statistical Society: Series B},
+  volume       = {69},
+  number       = {3},
+  pages        = {369--390},
+  year         = {2007}
+}
+
+@book{noreen1989computer,
+  author       = {Noreen, Eric W.},
+  title        = {Computer-Intensive Methods for Testing Hypotheses: An Introduction},
+  publisher    = {Wiley},
+  year         = {1989}
+}
+
+@inproceedings{yeh2000more,
+  author       = {Yeh, Alexander},
+  title        = {More Accurate Tests for the Statistical Significance of Result Differences},
+  booktitle    = {Proceedings of the 18th International Conference on Computational Linguistics (COLING)},
+  year         = {2000},
+  url          = {https://aclanthology.org/C00-2137}
+}
+
+@article{holm1979simple,
+  author       = {Holm, Sture},
+  title        = {A Simple Sequentially Rejective Multiple Test Procedure},
+  journal      = {Scandinavian Journal of Statistics},
+  volume       = {6},
+  number       = {2},
+  pages        = {65--70},
+  year         = {1979}
+}

@@ -17,6 +17,8 @@ docs/**/*.toc
 docs/**/*.vrb
 docs/**/*.xdv
 docs/**/*.synctex.gz
+docs/**/*.bbl
+docs/**/*.blg
 
 # Datasets and the test sets drawn from them (not shared: see README, Benchmark datasets).
 # Root only: docs/reports/data/ holds the documents about them and is shared.
