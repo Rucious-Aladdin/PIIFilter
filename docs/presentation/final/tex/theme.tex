@@ -1,0 +1,114 @@
+% Packages, colors, theme and helper commands shared by all slides
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[sfdefault, light, lining]{FiraSans}
+\usepackage{graphicx}
+\graphicspath{{images/}}   % images are looked for in an images/ folder next to final.tex
+\usepackage{colortbl}
+\usepackage{booktabs}            % \toprule, \midrule, \bottomrule in tables
+\usepackage{appendixnumberbeamer} % backup slides after \appendix are not counted
+\usepackage{amsmath}             % \text and \dfrac in the formulas
+\usepackage{tikz}
+\usetikzlibrary{positioning, arrows.meta}
+
+% ---------------------------------------------------------------
+% Colors (POSTECH red as the single accent)
+% ---------------------------------------------------------------
+\definecolor{postechred}{HTML}{C80150}
+\definecolor{ink}{HTML}{1F1F24}
+\definecolor{softgray}{HTML}{7A7E85}
+\definecolor{lightgray}{HTML}{E6E7EA}
+% Extra colors, only used to tell entity types apart
+\definecolor{entblue}{HTML}{2C6E91}
+\definecolor{entgreen}{HTML}{3B7D5A}
+\definecolor{entamber}{HTML}{A9741B}
+
+% ---------------------------------------------------------------
+% Theme: white background, thin red accents, nothing else
+% ---------------------------------------------------------------
+\setbeamertemplate{navigation symbols}{}
+\setbeamersize{text margin left=12mm, text margin right=12mm}
+
+\setbeamercolor{normal text}{fg=ink, bg=white}
+\setbeamercolor{structure}{fg=postechred}
+\setbeamercolor{frametitle}{fg=ink}
+\setbeamerfont{frametitle}{size=\Large, series=\bfseries}
+\setbeamertemplate{itemize item}{\color{postechred}\rule[0.25ex]{0.8ex}{0.8ex}}
+% Outline: red number, dark section name
+\setbeamertemplate{section in toc}{%
+  {\color{postechred}\bfseries\ifnum\inserttocsectionnumber<10 0\fi\inserttocsectionnumber}%
+  \hspace{4mm}{\color{ink}\inserttocsection}\par\vspace{1.5mm}}
+\setbeamertemplate{itemize subitem}{\color{softgray}--}
+
+% Frame title: text, then a short red rule under it
+\setbeamertemplate{frametitle}{%
+  \vspace{7mm}%
+  \insertframetitle\par
+  \vspace{1.5mm}%
+  {\color{postechred}\rule{14mm}{1.2pt}}%
+}
+
+% Footer: project name on the left, page number on the right
+\setbeamertemplate{footline}{%
+  \hspace{12mm}%
+  {\color{softgray}\scriptsize PIIGuard \quad|\quad CSED490E Final Presentation}%
+  \hfill
+  {\color{softgray}\scriptsize \insertframenumber\,/\,\inserttotalframenumber}%
+  \hspace{12mm}\vspace{5mm}%
+}
+
+% \ent{color}{text}{LABEL}: a highlighted entity with its type
+\newcommand{\ent}[3]{%
+  \tikz[baseline=(e.base)]\node[fill=#1!14, rounded corners=2pt, inner sep=2.5pt] (e)
+    {#2\,{\tiny\bfseries\color{#1}#3}};}
+
+% \hl{color}{text}: highlighted piece of PII, without a type label
+\newcommand{\hl}[2]{%
+  \tikz[baseline=(h.base)]\node[fill=#1!14, rounded corners=2pt, inner sep=2.5pt] (h) {#2};}
+% \ph{NAME}: the placeholder that replaces a piece of PII
+\newcommand{\ph}[1]{{\color{postechred}\texttt{<#1>}}}
+
+% \chip{name}: a small outlined tag, used to name an existing system
+\newcommand{\chip}[1]{%
+  \tikz[baseline=(c.base)]\node[draw=lightgray, line width=0.7pt, rounded corners=2pt,
+    inner sep=2.5pt, font=\footnotesize] (c) {#1};}
+
+% \source{text}: small gray source line pinned above the footer
+\newcommand{\source}[1]{%
+  \begin{tikzpicture}[remember picture, overlay]
+    \node[anchor=south west, text=softgray, font=\tiny, inner sep=0pt]
+      at ([xshift=12mm, yshift=12mm]current page.south west) {#1};
+  \end{tikzpicture}}
+
+% Section divider slide: big red number, section title
+\AtBeginSection[]{%
+  {\setbeamertemplate{footline}{}
+  \begin{frame}[noframenumbering]
+    \vfill
+    {\color{postechred}\fontsize{44}{44}\selectfont\bfseries
+      \ifnum\value{section}<10 0\fi\thesection}\par
+    \vspace{4mm}
+    {\huge\bfseries\insertsection}\par
+    \vfill
+  \end{frame}}
+}
+
+% References slide: numbered entries, dark text, small font
+\setbeamertemplate{bibliography item}[text]
+\setbeamercolor{bibliography item}{fg=postechred}
+\setbeamercolor{bibliography entry author}{fg=ink}
+\setbeamercolor{bibliography entry title}{fg=ink}
+\setbeamercolor{bibliography entry location}{fg=softgray}
+\setbeamercolor{bibliography entry note}{fg=softgray}
+\setbeamerfont{bibliography item}{size=\tiny}
+\setbeamerfont{bibliography entry author}{size=\tiny}
+\setbeamerfont{bibliography entry title}{size=\tiny}
+\setbeamerfont{bibliography entry location}{size=\tiny}
+\setbeamerfont{bibliography entry note}{size=\tiny}
+
+% Table rules in light gray, like the other lines of the deck
+\arrayrulecolor{lightgray}
+
+% \best{0.867}: an established best value (paired tests), in red and bold
+\newcommand{\best}[1]{{\color{postechred}\bfseries #1}}

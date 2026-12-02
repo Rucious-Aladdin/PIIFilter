@@ -1,0 +1,104 @@
+% Section 2: Question 1 -- how we score, the results, the date trap, what to remember
+% Speaker: Louis
+% Numbers: results/analysis/significance.json (comparison A unless said otherwise)
+
+\section{Question 1: Clean Text}
+
+\begin{frame}{How We Score}
+  \centering
+  % three choices, each with the reason in one line
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.32\textwidth}
+      \centering
+      {\color{postechred}\bfseries Strict matching}\par
+      \vspace{3mm}
+      \hl{entblue}{Minji}\,Park\par
+      \vspace{2mm}
+      {\footnotesize\color{softgray}Only exact start, end and label count.
+        Half a name is a miss: ``Park'' still leaks.}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \centering
+      {\color{postechred}\bfseries F2, and F1}\par
+      \vspace{3mm}
+      {\large recall $\times$ 2}\par
+      \vspace{2mm}
+      {\footnotesize\color{softgray}A missed value leaks; an extra mask costs little.
+        F1 keeps us comparable with other work.}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \centering
+      {\color{postechred}\bfseries Leak rate}\par
+      \vspace{3mm}
+      {\large \% of PII sent}\par
+      \vspace{2mm}
+      {\footnotesize\color{softgray}The share of PII that reaches the LLM, even in part.}
+    \end{column}
+  \end{columns}
+
+  \source{Tjong Kim Sang \& De Meulder 2003}
+\end{frame}
+
+\begin{frame}{Results on Clean Text}
+  \centering
+  % micro F2 and leak rate, six labels (comparison A); red = established best (paired tests, Holm)
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabular}{@{}l@{\hspace{6mm}}c@{\hspace{2mm}}c@{\hspace{11mm}}c@{\hspace{2mm}}c@{\hspace{11mm}}c@{\hspace{2mm}}c@{}}
+    \toprule
+                  & \multicolumn{2}{c}{\textbf{Presidio}} & \multicolumn{2}{c}{\textbf{BERT}} & \multicolumn{2}{c}{\textbf{GLiNER}} \\
+    \cmidrule(lr){2-3} \cmidrule(lr){4-5} \cmidrule(lr){6-7}
+    \textbf{Dataset} & F2\,$\uparrow$ & Leak (\%)\,$\downarrow$ & F2\,$\uparrow$ & Leak (\%)\,$\downarrow$ & F2\,$\uparrow$ & Leak (\%)\,$\downarrow$ \\
+    \midrule
+    ai4privacy    & 0.157 & 86.8 & 0.796 & 11.3 & \best{0.867} & \best{6.1} \\
+    Nemotron-PII  & 0.431 & 57.2 & 0.762 & 8.8 & \best{0.823} & 10.1 \\
+    Gretel        & 0.171 & 83.9 & 0.718 & \best{8.3} & 0.713 & 19.5 \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{2mm}
+  {\scriptsize\color{softgray}Micro F2 (higher is better) and leak rate (lower is better), strict matching, six labels.
+  In red: better than both other detectors, difference established by paired tests.}
+
+  \vspace{6mm}
+  {\large GLiNER leads on two datasets. On Gretel, BERT and GLiNER tie.}
+\end{frame}
+
+\begin{frame}{A Fair Comparison: the Date Trap}
+  \centering
+  {\large Presidio and BERT only know \emph{any date}, not a date of birth.}\par
+  \vspace{7mm}
+  % the same detections of Presidio and BERT, scored with two gold labels
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabular}{@{}r@{\hspace{6mm}}l@{}}
+    {\scriptsize\color{softgray}GOLD LABEL} & {\scriptsize\color{softgray}WHAT PRESIDIO AND BERT FIND} \\[2mm]
+    \chip{DATE\_OF\_BIRTH} & Born on \ent{entgreen}{3 May 1990}{CORRECT}, moved on \ent{postechred}{12 June 2015}{ERROR} \\[6mm]
+    \chip{DATE}            & Born on \ent{entgreen}{3 May 1990}{CORRECT}, moved on \ent{entgreen}{12 June 2015}{CORRECT} \\
+  \end{tabular}
+
+  \vspace{8mm}
+  {\color{softgray}A fairer label: every date counts as DATE, for the three detectors.}
+\end{frame}
+
+\begin{frame}{Results with the DATE Label}
+  \centering
+  % micro F2 and leak rate, six labels with DATE in place of DATE_OF_BIRTH; red = established best
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabular}{@{}l@{\hspace{6mm}}c@{\hspace{2mm}}c@{\hspace{11mm}}c@{\hspace{2mm}}c@{\hspace{11mm}}c@{\hspace{2mm}}c@{}}
+    \toprule
+                  & \multicolumn{2}{c}{\textbf{Presidio}} & \multicolumn{2}{c}{\textbf{BERT}} & \multicolumn{2}{c}{\textbf{GLiNER}} \\
+    \cmidrule(lr){2-3} \cmidrule(lr){4-5} \cmidrule(lr){6-7}
+    \textbf{Dataset} & F2\,$\uparrow$ & Leak (\%)\,$\downarrow$ & F2\,$\uparrow$ & Leak (\%)\,$\downarrow$ & F2\,$\uparrow$ & Leak (\%)\,$\downarrow$ \\
+    \midrule
+    ai4privacy    & 0.178 & 85.0 & 0.790 & 10.6 & \best{0.872} & \best{5.7} \\
+    Nemotron-PII  & 0.532 & 50.1 & 0.778 & 14.1 & \best{0.801} & 13.7 \\
+    Gretel        & 0.227 & 79.6 & \best{0.787} & \best{9.0} & 0.595 & 35.5 \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{2mm}
+  {\scriptsize\color{softgray}Micro F2 (higher is better) and leak rate (lower is better), strict matching, every date scored as DATE.
+  In red: better than both other detectors, difference established by paired tests.}
+
+  \vspace{6mm}
+  {\large GLiNER still leads on two datasets. On Gretel, BERT now leads.}
+\end{frame}
