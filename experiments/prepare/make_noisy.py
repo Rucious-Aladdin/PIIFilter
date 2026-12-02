@@ -6,8 +6,8 @@ punct, number, or mixed. The gold spans move with the text and keep their labels
 _dates version gets exactly the same text, with the spans of the clean _dates version
 (comparison C), so both versions of a noisy test set match like the clean ones do.
 
-    uv run python experiments/make_noisy.py                        # every dataset and kind
-    uv run python experiments/make_noisy.py gretel --kinds typo    # one dataset, one kind
+    uv run python experiments/prepare/make_noisy.py                        # every dataset and kind
+    uv run python experiments/prepare/make_noisy.py gretel --kinds typo    # one dataset, one kind
 
 The amount of noise (--rate, edits per word) and the seed are fixed before any scoring.
 The seed of the test sets (1) differs from the one used for the training copies (question 3).
@@ -42,7 +42,7 @@ def main() -> None:
         sources = {v: TEST_DIR / f"{name}_{v}.jsonl" for v in ("clean", "clean_dates")}
         for path in sources.values():
             if not path.exists():
-                raise SystemExit(f"{path} is missing; run experiments/prepare_data.py first")
+                raise SystemExit(f"{path} is missing; run experiments/prepare/prepare_data.py first")
         clean, dates = read_jsonl(sources["clean"]), read_jsonl(sources["clean_dates"])
         if [(e.id, e.text) for e in clean] != [(e.id, e.text) for e in dates]:
             raise SystemExit(f"{name}: the clean and dates test sets do not have the same texts")

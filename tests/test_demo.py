@@ -8,7 +8,7 @@ import pytest
 
 from PIIFilter.masking import LABELS, PLACEHOLDER_RE, Span
 
-SAMPLES = Path(__file__).resolve().parent.parent / "experiments" / "demo_samples"
+SAMPLES = Path(__file__).resolve().parent.parent / "experiments" / "demo" / "demo_samples"
 DEMO = [json.loads(path.read_text()) for path in sorted(SAMPLES.glob("*.json"))]
 
 

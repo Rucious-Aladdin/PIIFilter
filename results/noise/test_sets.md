@@ -1,6 +1,6 @@
 # Noisy test sets: the edits
 
-From `data/test/<dataset>_noisy_<kind>.meta.json` (experiments/make_noisy.py, seed 1, round(0.10 x words) edits per example, at least one). The `_dates` versions have the same edits.
+From `data/test/<dataset>_noisy_<kind>.meta.json` (experiments/prepare/make_noisy.py, seed 1, round(0.10 x words) edits per example, at least one). The `_dates` versions have the same edits.
 
 | Dataset | Examples | Copy | Examples changed | Edits | Edits per example | Inside a PII value |
 |---|---:|---|---:|---:|---:|---:|

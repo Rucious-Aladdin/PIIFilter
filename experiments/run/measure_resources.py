@@ -1,7 +1,7 @@
 """Time and memory of each detector on CPU, each one in a fresh process.
 
-    uv run python experiments/measure_resources.py
-    uv run python experiments/measure_resources.py gliner --n 20
+    uv run python experiments/run/measure_resources.py
+    uv run python experiments/run/measure_resources.py gliner --n 20
 
 Each detector runs on the first 100 examples of each clean test set (loading the model and
 a first warm-up call are not timed). GLiNER uses the cut-off of results/gliner_threshold.json.

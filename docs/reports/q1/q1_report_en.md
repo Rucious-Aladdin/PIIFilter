@@ -647,14 +647,14 @@ summarizes the tests of section 6.5; it is not a new test.
 
 ```bash
 uv sync                                               # environment
-uv run python experiments/download_data.py            # datasets, fixed revisions
-uv run python experiments/prepare_data.py             # test sets, seed 0 (clean and dates versions)
-uv run python experiments/tune_gliner.py              # GLiNER cut-off on training data (0.35)
-uv run python experiments/run_benchmark.py presidio   # also bert, gliner; add --dates for comparison C
-uv run python experiments/score.py                    # results/scores.md
-uv run python experiments/significance.py             # intervals and tests (6.4, 6.5)
-uv run python experiments/sensitivity.py              # S1, S2, S4
-uv run python experiments/contamination.py            # S3
+uv run python experiments/prepare/download_data.py            # datasets, fixed revisions
+uv run python experiments/prepare/prepare_data.py             # test sets, seed 0 (clean and dates versions)
+uv run python experiments/run/tune_gliner.py              # GLiNER cut-off on training data (0.35)
+uv run python experiments/run/run_benchmark.py presidio   # also bert, gliner; add --dates for comparison C
+uv run python experiments/analyze/score.py                    # results/scores.md
+uv run python experiments/analyze/significance.py             # intervals and tests (6.4, 6.5)
+uv run python experiments/analyze/sensitivity.py              # S1, S2, S4
+uv run python experiments/analyze/contamination.py            # S3
 ```
 
 Result files: `results/scores.md`, `results/without_name_address/scores.md`, and in

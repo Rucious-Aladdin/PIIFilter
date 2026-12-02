@@ -38,7 +38,7 @@ questions, the scripts and the results are in `README.md`; the documents are in 
   the tests.
 - Each report belongs to its authors (`docs/reports/q1/` is Louis's). Edit one only when asked.
 - Generated files are rebuilt, not edited by hand: `docs/reports/results_tables/tables/` by
-  `experiments/results_tables.py`, `results/` by the experiment scripts. A PDF next to its
+  `experiments/report/results_tables.py`, `results/` by the experiment scripts. A PDF next to its
   LaTeX source (`docs/reports/data/`, `docs/reports/train/`, `docs/reports/results_tables/`) is
   rebuilt with `latexmk -pdf` after the source changes.
 - `docs/reports/data/` and `docs/reports/train/` describe the procedures; the datasets themselves

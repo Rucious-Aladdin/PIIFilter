@@ -674,14 +674,14 @@ nouveau.
 
 ```bash
 uv sync                                               # environnement
-uv run python experiments/download_data.py            # datasets, révisions figées
-uv run python experiments/prepare_data.py             # jeux de test, graine 0 (versions clean et dates)
-uv run python experiments/tune_gliner.py              # seuil de GLiNER sur données d'entraînement (0,35)
-uv run python experiments/run_benchmark.py presidio   # aussi bert, gliner ; ajouter --dates pour la comparaison C
-uv run python experiments/score.py                    # results/scores.md
-uv run python experiments/significance.py             # intervalles et tests (6.4, 6.5)
-uv run python experiments/sensitivity.py              # S1, S2, S4
-uv run python experiments/contamination.py            # S3
+uv run python experiments/prepare/download_data.py            # datasets, révisions figées
+uv run python experiments/prepare/prepare_data.py             # jeux de test, graine 0 (versions clean et dates)
+uv run python experiments/run/tune_gliner.py              # seuil de GLiNER sur données d'entraînement (0,35)
+uv run python experiments/run/run_benchmark.py presidio   # aussi bert, gliner ; ajouter --dates pour la comparaison C
+uv run python experiments/analyze/score.py                    # results/scores.md
+uv run python experiments/analyze/significance.py             # intervalles et tests (6.4, 6.5)
+uv run python experiments/analyze/sensitivity.py              # S1, S2, S4
+uv run python experiments/analyze/contamination.py            # S3
 ```
 
 Fichiers de résultats : `results/scores.md`, `results/without_name_address/scores.md`, et dans

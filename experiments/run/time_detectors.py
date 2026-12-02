@@ -6,8 +6,8 @@ hours the whole plan needs per 1,000 examples of a dataset: Presidio, GLiNER and
 BERT versions (original + two fine-tuned) on 6 versions of each test set (clean, 4 noise
 types, mixed noise).
 
-    uv run python experiments/time_detectors.py
-    uv run python experiments/time_detectors.py gliner --n 50
+    uv run python experiments/run/time_detectors.py
+    uv run python experiments/run/time_detectors.py gliner --n 50
 
 Writes results/timing.json, with the computer's details.
 """

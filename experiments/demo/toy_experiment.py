@@ -1,14 +1,14 @@
 """Toy experiment (proposal, Section 5.4): the whole filter on one clean and one noisy prompt.
 
-The prompts are read from experiments/scenario_samples/ (one JSON file per prompt).
+The prompts are read from experiments/demo/scenario_samples/ (one JSON file per prompt).
 It produces no scores. For each example it records the output of every step and the
 three checks of Section 5.3. "Private?" is decided automatically from the gold spans;
 "Enough context?" and "Usable answer?" are automatic proxies that we confirm by reading
 the answers.
 
-    uv run python experiments/toy_experiment.py                      # openai, gpt-5.5
-    uv run python experiments/toy_experiment.py --backend anthropic  # claude-opus-5-5
-    uv run python experiments/toy_experiment.py --backend local      # Qwen2.5-7B-Instruct
+    uv run python experiments/demo/toy_experiment.py                      # openai, gpt-5.5
+    uv run python experiments/demo/toy_experiment.py --backend anthropic  # claude-opus-5-5
+    uv run python experiments/demo/toy_experiment.py --backend local      # Qwen2.5-7B-Instruct
 """
 
 import argparse

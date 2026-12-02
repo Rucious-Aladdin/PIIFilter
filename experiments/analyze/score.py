@@ -1,11 +1,11 @@
 """Score every detector output against its test set.
 
 Each predictions file results/predictions/<detector>/<dataset>/<version>.jsonl.gz (written by
-experiments/run_benchmark.py) is compared with data/test/<dataset>_<version>.jsonl, where
+experiments/run/run_benchmark.py) is compared with data/test/<dataset>_<version>.jsonl, where
 <version> is "clean" or a noisy copy. Rules and formulas: benchmark/scoring.py.
 
-    uv run python experiments/score.py
-    uv run python experiments/score.py --labels EMAIL PHONE DATE_OF_BIRTH DATE CARD_NUMBER \
+    uv run python experiments/analyze/score.py
+    uv run python experiments/analyze/score.py --labels EMAIL PHONE DATE_OF_BIRTH DATE CARD_NUMBER \
         --out results/without_name_address
 
 Writes results/scores.json (every number) and results/scores.md: one table per detector and
@@ -90,7 +90,7 @@ def main() -> None:
             continue
         test_meta = json.loads(gold_path.with_suffix(".meta.json").read_text())
         if "labels" not in test_meta:
-            raise SystemExit(f"{gold_path.name} was drawn by an older script; run experiments/prepare_data.py again")
+            raise SystemExit(f"{gold_path.name} was drawn by an older script; run experiments/prepare/prepare_data.py again")
         dataset_labels = [label for label in test_meta["labels"] if label in labels]
         scores = score(read_jsonl(gold_path), read_predictions(path), dataset_labels)
         results.append({"detector": detector, "dataset": dataset, "version": version, "scores": scores})

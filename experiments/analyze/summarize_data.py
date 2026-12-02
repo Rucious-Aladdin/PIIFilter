@@ -1,13 +1,13 @@
 """Statistics of the data of questions 2 and 3, from the metadata files (no dataset text).
 
-    uv run python experiments/summarize_data.py
+    uv run python experiments/analyze/summarize_data.py
 
 Writes:
 - results/noise/test_sets.md: the edits made in each noisy test set (data/test/*.meta.json,
-  written by experiments/make_noisy.py). The _dates versions have the same edits.
+  written by experiments/prepare/make_noisy.py). The _dates versions have the same edits.
 - results/training/summary.md: the fine-tuning data (data/train/*.meta.json, written by
-  experiments/prepare_train.py) and the training runs (results/training/*.json, written by
-  experiments/train_bert.py): time, final dev losses, and the dev losses during training.
+  experiments/prepare/prepare_train.py) and the training runs (results/training/*.json, written by
+  experiments/run/train_bert.py): time, final dev losses, and the dev losses during training.
 """
 
 import json
@@ -29,7 +29,7 @@ def read(path: Path) -> dict:
 
 def test_sets() -> list[str]:
     lines = ["# Noisy test sets: the edits", "",
-             "From `data/test/<dataset>_noisy_<kind>.meta.json` (experiments/make_noisy.py, seed 1, "
+             "From `data/test/<dataset>_noisy_<kind>.meta.json` (experiments/prepare/make_noisy.py, seed 1, "
              "round(0.10 x words) edits per example, at least one). The `_dates` versions have the same edits.", "",
              "| Dataset | Examples | Copy | Examples changed | Edits | Edits per example | Inside a PII value |",
              "|---|---:|---|---:|---:|---:|---:|"]
@@ -51,7 +51,7 @@ def test_sets() -> list[str]:
 def training() -> list[str]:
     lines = ["# Fine-tuning for question 3: data and runs", "",
              "## Data", "",
-             "From `data/train/*.meta.json` (experiments/prepare_train.py): English records of the ai4privacy "
+             "From `data/train/*.meta.json` (experiments/prepare/prepare_train.py): English records of the ai4privacy "
              "train split, a dev sample held out (seed 0), and one mixed-noise copy of each record (seed 2). "
              "Every date is under DATE.", "",
              "| File | Records | Noise | " + " | ".join(("NAME", "EMAIL", "PHONE", "ADDRESS", "DATE", "CARD_NUMBER")) + " |",

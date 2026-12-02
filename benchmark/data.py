@@ -1,7 +1,7 @@
 """The three benchmark datasets: download sources, readers, and the common format.
 
 Each source is a Hugging Face dataset repository pinned to one revision (commit), so every
-computer downloads the same files (experiments/download_data.py). load_examples() reads
+computer downloads the same files (experiments/prepare/download_data.py). load_examples() reads
 the English records of one split and turns them into Examples: the text and its gold
 spans, with the dataset's labels mapped to our six (proposal, Table 5) and cleaned with
 benchmark/spans.py. Labels we do not score are dropped.
@@ -164,7 +164,7 @@ def load_examples(name: str, split: str = "test", dates: bool = False) -> list[E
     source = SOURCES[name]
     path = RAW_DIR / name / source["splits"][split]
     if not path.exists():
-        raise FileNotFoundError(f"{path} is missing; run: uv run python experiments/download_data.py {name}")
+        raise FileNotFoundError(f"{path} is missing; run: uv run python experiments/prepare/download_data.py {name}")
     labels = label_map(name, dates)
     examples = []
     for id_, text, raw_spans, meta in source["read"](path):
@@ -207,7 +207,7 @@ def read_jsonl(path: Path) -> list[Example]:
 # The text is not repeated; the id links each line to its example. A run writes the plain
 # <version>.jsonl one line at a time, so that it can resume after an interruption, and
 # compresses it once every example is done. Next to it, <version>.meta.json holds the
-# settings of the run (experiments/run_benchmark.py).
+# settings of the run (experiments/run/run_benchmark.py).
 
 
 def predictions_path(run: str, dataset: str, version: str, root: Path = PRED_DIR) -> Path:

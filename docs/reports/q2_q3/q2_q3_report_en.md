@@ -114,7 +114,7 @@ The full training procedure is in [training_procedure.pdf](../train/training_pro
 
 ### 3.1 Data
 
-`experiments/prepare_train.py` reads the English records of the ai4privacy **train** split
+`experiments/prepare/prepare_train.py` reads the English records of the ai4privacy **train** split
 (120,533; our ai4privacy test set comes from the validation split), holds out 5,000 of them as
 a dev set (seed 0), and keeps the other 115,533 for training. It also writes one mixed-noise copy
 of every record, made like the noisy test sets but with **seed 2**, so no test copy is ever
@@ -166,7 +166,7 @@ span, `I-` for the next ones, ignored (-100) for `[CLS]` and `[SEP]`.
 
 The only difference between (a) and (b) is the noisy copies: same base, settings, number of
 steps and seed list. No setting was tuned. The settings are fixed in
-`experiments/train_bert.py`, the six models are public on Hugging Face
+`experiments/run/train_bert.py`, the six models are public on Hugging Face
 (`blue2959/Llama-ai4privacy-piiguard-bert-{clean,noisy}-s{0,1,2}`), and each run writes its record (settings, data checksums, every
 logged loss, time, GPU, package versions) to `results/training/<model>.json`.
 
@@ -193,10 +193,10 @@ improves on both dev sets.
   1 (GLiNER cut-off 0.35, fixed revisions): Presidio 3 minutes on CPU, BERT 16 minutes on one
   GPU, GLiNER 48 minutes on three. The six fine-tuned models on the clean and noisy test sets
   (42 sets each), read by the same `BertDetector`. All predictions are in `results/predictions/`.
-- **Scores.** `experiments/score.py`, unchanged: micro P, R, F1, F2 and leak rate, strict
+- **Scores.** `experiments/analyze/score.py`, unchanged: micro P, R, F1, F2 and leak rate, strict
   matching, comparisons A, B, A-dates and B-dates. A fine-tuned version's score is the mean of
   its three seeds.
-- **Intervals and tests** (`experiments/significance_noise.py`). The method of question 1: a
+- **Intervals and tests** (`experiments/analyze/significance_noise.py`). The method of question 1: a
   paired cluster bootstrap (10,000 draws) for the 95% intervals, and paired approximate
   randomization tests. The clusters are those of the clean test set, so the noisy copies of an
   example are always drawn with it. For a fine-tuned version, the mean over the seeds is taken
@@ -403,18 +403,18 @@ The datasets and the models are not in git (see the README); predictions, scores
 records and intervals are.
 
 ```bash
-uv run python experiments/make_noisy.py                 # 36 noisy test sets (about 10 s)
-uv run python experiments/run_benchmark.py bert --versions noisy_typo noisy_space noisy_case \
+uv run python experiments/prepare/make_noisy.py                 # 36 noisy test sets (about 10 s)
+uv run python experiments/run/run_benchmark.py bert --versions noisy_typo noisy_space noisy_case \
     noisy_punct noisy_number noisy_mixed                 # also presidio, gliner; and --dates
-uv run python experiments/prepare_train.py              # fine-tuning data (about 15 s)
-CUDA_VISIBLE_DEVICES=0 uv run python experiments/train_bert.py clean --seed 0   # about 2 min; seeds 0-2, clean and noisy
-uv run python experiments/run_benchmark.py bert --model models/bert-clean-s0 --name bert-clean-s0 \
+uv run python experiments/prepare/prepare_train.py              # fine-tuning data (about 15 s)
+CUDA_VISIBLE_DEVICES=0 uv run python experiments/run/train_bert.py clean --seed 0   # about 2 min; seeds 0-2, clean and noisy
+uv run python experiments/run/run_benchmark.py bert --model models/bert-clean-s0 --name bert-clean-s0 \
     --versions clean noisy_typo noisy_space noisy_case noisy_punct noisy_number noisy_mixed   # and --dates
-uv run python experiments/score.py
-uv run python experiments/summarize_noise.py            # results/noise/summary.md (--dates)
-uv run python experiments/summarize_data.py             # results/noise/test_sets.md, results/training/summary.md
-uv run python experiments/significance_noise.py         # results/analysis/significance_noise.md (about 3 min)
-uv run python experiments/results_tables.py             # the tables of docs/reports/results_tables/
+uv run python experiments/analyze/score.py
+uv run python experiments/analyze/summarize_noise.py            # results/noise/summary.md (--dates)
+uv run python experiments/analyze/summarize_data.py             # results/noise/test_sets.md, results/training/summary.md
+uv run python experiments/analyze/significance_noise.py         # results/analysis/significance_noise.md (about 3 min)
+uv run python experiments/report/results_tables.py             # the tables of docs/reports/results_tables/
 ```
 
 | File | Content |

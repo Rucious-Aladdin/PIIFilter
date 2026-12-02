@@ -1,4 +1,4 @@
-"""Tables for questions 2 and 3, from results/scores.json (experiments/score.py).
+"""Tables for questions 2 and 3, from results/scores.json (experiments/analyze/score.py).
 
 Question 2: how much each detector loses on the noisy test sets. One table per dataset:
 micro F2 on the clean test set and on each noisy copy, and the change from clean; then the
@@ -16,8 +16,8 @@ on clean + noisy text (mean and standard deviation over the training seeds), wit
 Both fine-tuned versions saw ai4privacy-style sentences, so they are compared with each
 other, not with the other detectors (proposal, Appendix B).
 
-    uv run python experiments/summarize_noise.py                  # comparison A (the six labels)
-    uv run python experiments/summarize_noise.py --dates          # comparison A-dates
+    uv run python experiments/analyze/summarize_noise.py                  # comparison A (the six labels)
+    uv run python experiments/analyze/summarize_noise.py --dates          # comparison A-dates
 """
 
 import argparse
@@ -68,7 +68,7 @@ def main() -> None:
     lines = [f"# Questions 2 and 3: noisy test sets{', comparison A-dates' if args.dates else ', comparison A'}", ""]
     lines += [
         "Micro scores with strict matching. Noisy copies: about one edit per ten words "
-        "(benchmark/noise.py, experiments/make_noisy.py).", "",
+        "(benchmark/noise.py, experiments/prepare/make_noisy.py).", "",
     ]
 
     # Question 2

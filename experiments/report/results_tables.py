@@ -1,6 +1,6 @@
 """LaTeX tables of the key results of questions 1 to 3, for docs/reports/results_tables/.
 
-    uv run python experiments/results_tables.py
+    uv run python experiments/report/results_tables.py
 
 Reads results/analysis/significance.json (question 1) and significance_noise.json
 (questions 2 and 3) and writes one tabular per file to docs/reports/results_tables/tables/. The

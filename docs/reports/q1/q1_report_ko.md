@@ -611,14 +611,14 @@ ai4privacy에는 짧은 텍스트만 있다.
 
 ```bash
 uv sync                                               # 환경
-uv run python experiments/download_data.py            # 데이터셋, 고정 revision
-uv run python experiments/prepare_data.py             # 테스트셋, seed 0 (clean과 dates 버전)
-uv run python experiments/tune_gliner.py              # 학습 데이터로 GLiNER 임곗값 결정 (0.35)
-uv run python experiments/run_benchmark.py presidio   # bert, gliner도; 비교 C는 --dates 추가
-uv run python experiments/score.py                    # results/scores.md
-uv run python experiments/significance.py             # 구간과 검정 (6.4, 6.5)
-uv run python experiments/sensitivity.py              # S1, S2, S4
-uv run python experiments/contamination.py            # S3
+uv run python experiments/prepare/download_data.py            # 데이터셋, 고정 revision
+uv run python experiments/prepare/prepare_data.py             # 테스트셋, seed 0 (clean과 dates 버전)
+uv run python experiments/run/tune_gliner.py              # 학습 데이터로 GLiNER 임곗값 결정 (0.35)
+uv run python experiments/run/run_benchmark.py presidio   # bert, gliner도; 비교 C는 --dates 추가
+uv run python experiments/analyze/score.py                    # results/scores.md
+uv run python experiments/analyze/significance.py             # 구간과 검정 (6.4, 6.5)
+uv run python experiments/analyze/sensitivity.py              # S1, S2, S4
+uv run python experiments/analyze/contamination.py            # S3
 ```
 
 결과 파일: `results/scores.md`, `results/without_name_address/scores.md`, 그리고 `results/analysis/`

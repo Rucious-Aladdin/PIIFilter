@@ -1,7 +1,7 @@
-"""Summarize a toy_results.json written by experiments/toy_experiment.py.
+"""Summarize a toy_results.json written by experiments/demo/toy_experiment.py.
 
-    uv run python experiments/summarize_demo.py results/demo/openai/toy_results.json
-    uv run python experiments/summarize_demo.py results/demo/openai/toy_results.json \
+    uv run python experiments/demo/summarize_demo.py results/demo/openai/toy_results.json
+    uv run python experiments/demo/summarize_demo.py results/demo/openai/toy_results.json \
         --out results/demo/openai/summary.md
 
 Counts how many prompts pass each of the three checks of the proposal (Section 5.3), apart

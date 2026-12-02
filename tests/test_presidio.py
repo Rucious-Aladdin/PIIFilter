@@ -1,5 +1,5 @@
 """Test for the Presidio detector (rules only). BERT and GLiNER need large model downloads,
-so they are checked by experiments/time_detectors.py instead."""
+so they are checked by experiments/run/time_detectors.py instead."""
 
 from baselines.presidio_detector import PresidioDetector
 

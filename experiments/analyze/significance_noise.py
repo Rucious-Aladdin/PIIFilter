@@ -1,8 +1,8 @@
 """Confidence intervals and paired tests for questions 2 and 3.
 
-    uv run python experiments/significance_noise.py      # a few minutes (one process per dataset and date version)
+    uv run python experiments/analyze/significance_noise.py      # a few minutes (one process per dataset and date version)
 
-Same method as experiments/significance.py (question 1): a paired cluster bootstrap (10,000
+Same method as experiments/analyze/significance.py (question 1): a paired cluster bootstrap (10,000
 draws, seed 0) for the 95% intervals, paired approximate randomization for the tests, and
 Holm's correction within each family. The clusters are those of the clean test set, so the
 noisy copies of an example are always drawn with it, and every model and test set of a

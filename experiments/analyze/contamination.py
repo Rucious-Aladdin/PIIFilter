@@ -1,6 +1,6 @@
 """Did BERT see our Gretel test documents in training? (S3 of the Q1 report)
 
-    uv run python experiments/contamination.py
+    uv run python experiments/analyze/contamination.py
 
 Gravitee's BERT was trained on gravitee-io/pii-detection-dataset, which has 25,948 rows from
 Gretel PII finance (the dataset card does not say which split). This script downloads that

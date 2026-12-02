@@ -58,19 +58,19 @@ the Q2/Q3 report, \file{docs/reports/q2\_q3/}.
 \toprule
 Step & Script & Output & Time \\
 \midrule
-1 & \file{experiments/download\_data.py} & \file{data/raw/<dataset>/}: the files of each dataset at a fixed revision & minutes \\
-2 & \file{experiments/prepare\_data.py} & \file{data/test/<dataset>\_clean[\_dates]}: the clean test sets (question 1) & seconds \\
-3 & \file{experiments/make\_noisy.py} & \file{data/test/<dataset>\_noisy\_<kind>[\_dates]}: the noisy test sets (question 2) & about 10 s \\
-4 & \file{experiments/prepare\_train.py} & \file{data/train/ai4privacy\_<part>\_<version>.jsonl}: the fine-tuning data (question 3) & about 15 s \\
+1 & \file{experiments/prepare/download\_data.py} & \file{data/raw/<dataset>/}: the files of each dataset at a fixed revision & minutes \\
+2 & \file{experiments/prepare/prepare\_data.py} & \file{data/test/<dataset>\_clean[\_dates]}: the clean test sets (question 1) & seconds \\
+3 & \file{experiments/prepare/make\_noisy.py} & \file{data/test/<dataset>\_noisy\_<kind>[\_dates]}: the noisy test sets (question 2) & about 10 s \\
+4 & \file{experiments/prepare/prepare\_train.py} & \file{data/train/ai4privacy\_<part>\_<version>.jsonl}: the fine-tuning data (question 3) & about 15 s \\
 \bottomrule
 \end{tabularx}
 
 {\small
 \begin{verbatim}
-uv run python experiments/download_data.py
-uv run python experiments/prepare_data.py
-uv run python experiments/make_noisy.py
-uv run python experiments/prepare_train.py
+uv run python experiments/prepare/download_data.py
+uv run python experiments/prepare/prepare_data.py
+uv run python experiments/prepare/make_noisy.py
+uv run python experiments/prepare/prepare_train.py
 \end{verbatim}
 }
 
@@ -132,7 +132,7 @@ every detector's output:
 
 \section{Clean test sets (step 2)}
 
-\file{experiments/prepare\_data.py} reads all English records of the split, maps the labels,
+\file{experiments/prepare/prepare\_data.py} reads all English records of the split, maps the labels,
 cleans the spans, and draws a random sample with seed 0 (\file{random.Random(0).sample} over the
 record indices, kept in their original order). Records without any of our labels are kept: they
 test whether a detector masks text that is not PII. The \file{\_dates} version holds the same
@@ -156,7 +156,7 @@ The sizes were fixed after timing the detectors, so that questions 1 to 3 fit on
 
 \section{Noisy test sets (step 3)}
 
-\file{experiments/make\_noisy.py} makes, for each clean test set and each kind of noise, a copy
+\file{experiments/prepare/make\_noisy.py} makes, for each clean test set and each kind of noise, a copy
 with the same examples and ids, using \file{benchmark/noise.py}. The kinds follow Section 4.2 of
 the proposal.
 
@@ -259,7 +259,7 @@ Source: \file{results/noise/test\_sets.md}.}
 
 \section{Fine-tuning data (step 4)}
 
-\file{experiments/prepare\_train.py} makes the data of question 3 from ai4privacy only, as Appendix
+\file{experiments/prepare/prepare\_train.py} makes the data of question 3 from ai4privacy only, as Appendix
 B of the proposal says.
 \begin{enumerate}
 \item Read the English records of the ai4privacy \textbf{train} split (120,533), with the

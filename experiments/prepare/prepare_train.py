@@ -16,7 +16,7 @@ no birth-date label, and BERT's date class (DATE_TIME) means any date, so learni
 DATE keeps that class alive. On the clean test sets the detector still maps DATE_TIME to
 DATE_OF_BIRTH, as for the original model.
 
-    uv run python experiments/prepare_train.py
+    uv run python experiments/prepare/prepare_train.py
 """
 
 import argparse

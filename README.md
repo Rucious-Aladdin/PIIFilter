@@ -145,22 +145,22 @@ The scripts run in this order. Predictions and scores are in the repository, so 
 is not in the repository either: step 8 stops and writes nothing without it.
 
 ```bash
-uv run python experiments/download_data.py            # 1. datasets
-uv run python experiments/prepare_data.py             # 2. test sets
-uv run python experiments/tune_gliner.py              # 3. GLiNER's cut-off
-uv run python experiments/run_benchmark.py presidio   # 4. predictions (also bert, gliner; --dates for C)
-uv run python experiments/score.py                    # 5. scores
-uv run python experiments/significance.py             # 6. intervals and paired tests
-uv run python experiments/run_benchmark.py gliner --threshold 0.05 \
+uv run python experiments/prepare/download_data.py            # 1. datasets
+uv run python experiments/prepare/prepare_data.py             # 2. test sets
+uv run python experiments/run/tune_gliner.py              # 3. GLiNER's cut-off
+uv run python experiments/run/run_benchmark.py presidio   # 4. predictions (also bert, gliner; --dates for C)
+uv run python experiments/analyze/score.py                    # 5. scores
+uv run python experiments/analyze/significance.py             # 6. intervals and paired tests
+uv run python experiments/run/run_benchmark.py gliner --threshold 0.05 \
     --out data/analysis/predictions --name gliner_cutoff_0.05   # 7. for step 8 (about 1 h 45 on CPU)
-uv run python experiments/sensitivity.py              # 8. sensitivity analyses
-uv run python experiments/contamination.py            # 9. did BERT see our Gretel documents?
+uv run python experiments/analyze/sensitivity.py              # 8. sensitivity analyses
+uv run python experiments/analyze/contamination.py            # 9. did BERT see our Gretel documents?
 ```
 
 ## Benchmark datasets
 
 ```bash
-uv run python experiments/download_data.py   # about 830 MB, into data/raw/
+uv run python experiments/prepare/download_data.py   # about 830 MB, into data/raw/
 ```
 
 The script downloads only the files we use, at the revision pinned in
@@ -177,8 +177,8 @@ Each Nemotron `uid` has two documents, one per locale (`us` and `intl`); we keep
 ### Test sets
 
 ```bash
-uv run python experiments/prepare_data.py                    # all three, at our sizes
-uv run python experiments/prepare_data.py gretel --n 500     # one dataset, another size
+uv run python experiments/prepare/prepare_data.py                    # all three, at our sizes
+uv run python experiments/prepare/prepare_data.py gretel --n 500     # one dataset, another size
 ```
 
 Our sizes (`test_size` in `benchmark/data.py`), chosen after timing the detectors: 10,000
@@ -235,11 +235,11 @@ cleaned by `benchmark/spans.py`, the same rules later used on detector outputs:
 ### Running the detectors
 
 ```bash
-uv run python experiments/run_benchmark.py presidio     # every dataset, clean version
-uv run python experiments/run_benchmark.py bert --datasets nemotron gretel
-uv run python experiments/run_benchmark.py gliner       # uses results/gliner_threshold.json
-uv run python experiments/run_benchmark.py bert --model models/bert-noisy --name bert-noisy
-uv run python experiments/run_benchmark.py gliner --dates   # dates versions (comparison C)
+uv run python experiments/run/run_benchmark.py presidio     # every dataset, clean version
+uv run python experiments/run/run_benchmark.py bert --datasets nemotron gretel
+uv run python experiments/run/run_benchmark.py gliner       # uses results/gliner_threshold.json
+uv run python experiments/run/run_benchmark.py bert --model models/bert-noisy --name bert-noisy
+uv run python experiments/run/run_benchmark.py gliner --dates   # dates versions (comparison C)
 ```
 
 `--dates` reads the `_dates` test sets. Presidio and BERT then call their date class
@@ -267,7 +267,7 @@ noisy copy), one line per example, linked to it by its id:
 ```
 
 ```bash
-uv run python experiments/score.py   # scores every predictions file found
+uv run python experiments/analyze/score.py   # scores every predictions file found
 ```
 
 The detected spans are first cleaned with the same rules as the gold spans. Then, with
@@ -293,7 +293,7 @@ Presidio's rules cannot find names or addresses, so we also compare every detect
 them; the micro averages then cover these labels only:
 
 ```bash
-uv run python experiments/score.py --labels EMAIL PHONE DATE_OF_BIRTH DATE CARD_NUMBER \
+uv run python experiments/analyze/score.py --labels EMAIL PHONE DATE_OF_BIRTH DATE CARD_NUMBER \
     --out results/without_name_address
 ```
 
@@ -324,7 +324,7 @@ default settings; the wrapper only maps labels and splits long texts.
 GLiNER's cut-off is chosen once, before any test (proposal, Section 5.2):
 
 ```bash
-uv run python experiments/tune_gliner.py     # about 1 minute on a CPU
+uv run python experiments/run/tune_gliner.py     # about 1 minute on a CPU
 ```
 
 It runs GLiNER on 300 sentences of the ai4privacy *train* split and keeps the cut-off with
@@ -332,7 +332,7 @@ the best micro F2: **0.35** (`results/gliner_threshold.json`). F2 hardly moves b
 and 0.60 (0.859 to 0.861) on clean text; the default 0.5 gives 0.860.
 
 ```bash
-uv run python experiments/time_detectors.py  # about 3 minutes on a CPU
+uv run python experiments/run/time_detectors.py  # about 3 minutes on a CPU
 ```
 
 On a laptop CPU with 8 cores, per example: Presidio 0.001 to 0.004 s, BERT 0.009 to
@@ -377,11 +377,11 @@ are in the [report](docs/reports/q1/q1_report_en.md).
 ### Question 2: noisy text
 
 ```bash
-uv run python experiments/make_noisy.py                      # 36 noisy test sets, about 10 s
-uv run python experiments/run_benchmark.py bert --versions noisy_typo noisy_space \
+uv run python experiments/prepare/make_noisy.py                      # 36 noisy test sets, about 10 s
+uv run python experiments/run/run_benchmark.py bert --versions noisy_typo noisy_space \
     noisy_case noisy_punct noisy_number noisy_mixed           # also presidio, gliner; --dates
-uv run python experiments/score.py
-uv run python experiments/summarize_noise.py                 # results/noise/summary.md (--dates)
+uv run python experiments/analyze/score.py
+uv run python experiments/analyze/summarize_noise.py                 # results/noise/summary.md (--dates)
 ```
 
 `benchmark/noise.py` makes the mistakes of Section 4.2 of the proposal, one kind per copy
@@ -422,12 +422,12 @@ Leak rates and the other comparisons are in `results/noise/`.
 ### Question 3: fine-tuning BERT on noisy text
 
 ```bash
-uv run python experiments/prepare_train.py                         # data/train/, about 15 s
-CUDA_VISIBLE_DEVICES=0 uv run python experiments/train_bert.py clean --seed 0   # about 2 min on a 4090
-CUDA_VISIBLE_DEVICES=1 uv run python experiments/train_bert.py noisy --seed 0
-uv run python experiments/run_benchmark.py bert --model models/bert-noisy-s0 --name bert-noisy-s0 \
+uv run python experiments/prepare/prepare_train.py                         # data/train/, about 15 s
+CUDA_VISIBLE_DEVICES=0 uv run python experiments/run/train_bert.py clean --seed 0   # about 2 min on a 4090
+CUDA_VISIBLE_DEVICES=1 uv run python experiments/run/train_bert.py noisy --seed 0
+uv run python experiments/run/run_benchmark.py bert --model models/bert-noisy-s0 --name bert-noisy-s0 \
     --versions clean noisy_typo noisy_space noisy_case noisy_punct noisy_number noisy_mixed   # and --dates
-uv run python experiments/summarize_data.py                        # results/training/summary.md, results/noise/test_sets.md
+uv run python experiments/analyze/summarize_data.py                        # results/training/summary.md, results/noise/test_sets.md
 ```
 
 Both versions start from the benchmark's BERT and keep its 51 BIO tags, so `BertDetector`
@@ -469,8 +469,8 @@ clean cost (0.003) is detectable but below 0.01.
 ### Intervals and tests of questions 2 and 3
 
 ```bash
-uv run python experiments/significance_noise.py   # results/analysis/significance_noise.md (about 3 min, 6 processes)
-uv run python experiments/results_tables.py       # docs/reports/results_tables/tables/
+uv run python experiments/analyze/significance_noise.py   # results/analysis/significance_noise.md (about 3 min, 6 processes)
+uv run python experiments/report/results_tables.py       # docs/reports/results_tables/tables/
 cd docs/reports/results_tables && latexmk -pdf results_tables.tex
 ```
 
@@ -486,9 +486,9 @@ are larger than those of question 1.
 ### Analysis of question 1
 
 ```bash
-uv run python experiments/significance.py      # 95% intervals, paired tests, Holm (about 2 min)
-uv run python experiments/sensitivity.py       # S1 looser matching, S2 GLiNER's cut-off, S4 length
-uv run python experiments/contamination.py     # S3: downloads BERT's training corpus (43 MB)
+uv run python experiments/analyze/significance.py      # 95% intervals, paired tests, Holm (about 2 min)
+uv run python experiments/analyze/sensitivity.py       # S1 looser matching, S2 GLiNER's cut-off, S4 length
+uv run python experiments/analyze/contamination.py     # S3: downloads BERT's training corpus (43 MB)
 ```
 
 - Intervals: paired cluster bootstrap (10,000 draws, seed 0). Examples that are not
@@ -502,9 +502,9 @@ uv run python experiments/contamination.py     # S3: downloads BERT's training c
 ### Tables of the paper
 
 ```bash
-uv run python experiments/paper_results.py                   # comparison A (about 20 s)
-uv run python experiments/paper_results.py --comparison A-dates
-uv run python experiments/measure_resources.py               # about 4 minutes on a CPU
+uv run python experiments/report/paper_results.py                   # comparison A (about 20 s)
+uv run python experiments/report/paper_results.py --comparison A-dates
+uv run python experiments/run/measure_resources.py               # about 4 minutes on a CPU
 ```
 
 | Output in `results/paper/` | Content |
@@ -534,13 +534,13 @@ The last two are automatic proxies; confirm them by reading the answers in `toy_
 
 ```bash
 # OpenAI (default; model gpt-5.5) - the setting used for the slides
-uv run python experiments/toy_experiment.py
+uv run python experiments/demo/toy_experiment.py
 
 # Anthropic (model claude-opus-5-5)
-uv run python experiments/toy_experiment.py --backend anthropic
+uv run python experiments/demo/toy_experiment.py --backend anthropic
 
 # local open-weight LLM (Qwen/Qwen2.5-7B-Instruct, greedy decoding)
-uv run python experiments/toy_experiment.py --backend local
+uv run python experiments/demo/toy_experiment.py --backend local
 ```
 
 Hosted models do not decode deterministically, so the wording of the answers can change
@@ -552,7 +552,7 @@ from run to run.
 | `--model`     | per backend                      | LLM model id, e.g. `--model gpt-5-mini`                |
 | `--threshold` | `0.5`                          | GLiNER confidence cut-off                                |
 | `--device`    | `cuda` if available, else `cpu` | device for GLiNER (the local LLM uses the GPU if any)   |
-| `--samples`   | `experiments/scenario_samples` | folder of scenario JSON files                            |
+| `--samples`   | `experiments/demo/scenario_samples` | folder of scenario JSON files                            |
 | `--out`       | `results/toy`                  | outputs go to `<out>/<backend>/`                       |
 
 To pick a GPU, prefix the command with e.g. `CUDA_VISIBLE_DEVICES=0`.
@@ -566,7 +566,7 @@ server-side refusal fallback (`fallbacks: "default"`) for models that support it
 
 ### Scenario samples
 
-Each file in `experiments/scenario_samples/` is one prompt. Files are run in name order.
+Each file in `experiments/demo/scenario_samples/` is one prompt. Files are run in name order.
 
 ```json
 {
@@ -611,13 +611,13 @@ broken and needs repair. Please call me at 010-2345-6789 when you can. Thank you
 
 ## Demo (20 prompts)
 
-`experiments/demo_samples/` holds 20 everyday scenarios, each clean and noisy, with fictional
+`experiments/demo/demo_samples/` holds 20 everyday scenarios, each clean and noisy, with fictional
 values. The demo uses the toy experiment script at the benchmark's cut-off. It calls the LLM
 40 times, so it needs `OPENAI_API_KEY` and is billed.
 
 ```bash
-uv run python experiments/toy_experiment.py --samples experiments/demo_samples --out results/demo --threshold 0.35
-uv run python experiments/summarize_demo.py results/demo/openai/toy_results.json --out results/demo/openai/summary.md
+uv run python experiments/demo/toy_experiment.py --samples experiments/demo/demo_samples --out results/demo --threshold 0.35
+uv run python experiments/demo/summarize_demo.py results/demo/openai/toy_results.json --out results/demo/openai/summary.md
 ```
 
 The summary counts the prompts that pass each of the three checks, apart for clean and noisy

@@ -1,7 +1,7 @@
 """Tables of the paper for one comparison of question 1, written to results/paper/.
 
-    uv run python experiments/paper_results.py                       # comparison A
-    uv run python experiments/paper_results.py --comparison A-dates
+    uv run python experiments/report/paper_results.py                       # comparison A
+    uv run python experiments/report/paper_results.py --comparison A-dates
 
 1. Main table (Markdown and LaTeX booktabs): P, R, F1, F2 and leak rate, read from
    results/analysis/significance.json. A value is bold only if the paired tests establish

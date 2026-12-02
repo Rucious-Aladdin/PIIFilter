@@ -1,7 +1,7 @@
 """Download the benchmark datasets into data/raw/<name>/ (sources in benchmark/data.py).
 
-    uv run python experiments/download_data.py              # all three datasets
-    uv run python experiments/download_data.py nemotron     # only some of them
+    uv run python experiments/prepare/download_data.py              # all three datasets
+    uv run python experiments/prepare/download_data.py nemotron     # only some of them
 
 Files already downloaded are not downloaded again.
 """

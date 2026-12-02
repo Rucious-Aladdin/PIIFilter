@@ -2,7 +2,7 @@
 
 Both versions start from the benchmark's BERT (gravitee-io/bert-small-pii-detection, same
 revision) and keep its 51 BIO tags, so baselines/bert_detector.py reads them like the
-original model. They learn from the ai4privacy train split (experiments/prepare_train.py):
+original model. They learn from the ai4privacy train split (experiments/prepare/prepare_train.py):
 
     clean   train_clean
     noisy   train_clean + train_noisy (one mixed-noise copy of each record)
@@ -19,8 +19,8 @@ is O, so the model also learns that cities, titles and the like are not our labe
 token is tagged by the span its first character falls in: B- for the first token of a span,
 I- for the next ones, -100 for [CLS] and [SEP].
 
-    CUDA_VISIBLE_DEVICES=0 uv run python experiments/train_bert.py clean --seed 0
-    CUDA_VISIBLE_DEVICES=1 uv run python experiments/train_bert.py noisy --seed 0
+    CUDA_VISIBLE_DEVICES=0 uv run python experiments/run/train_bert.py clean --seed 0
+    CUDA_VISIBLE_DEVICES=1 uv run python experiments/run/train_bert.py noisy --seed 0
 """
 
 import argparse
@@ -118,7 +118,7 @@ def main() -> None:
     files |= {"dev_clean": TRAIN_DIR / "ai4privacy_dev_clean.jsonl", "dev_noisy": TRAIN_DIR / "ai4privacy_dev_noisy.jsonl"}
     for path in files.values():
         if not path.exists():
-            raise SystemExit(f"{path} is missing; run experiments/prepare_train.py first")
+            raise SystemExit(f"{path} is missing; run experiments/prepare/prepare_train.py first")
     data = {name: encode(path, tokenizer, label2id, SETTINGS["max_length"]) for name, path in files.items()}
     train = data["train_clean"] + data.get("train_noisy", [])
 

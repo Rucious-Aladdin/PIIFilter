@@ -1,15 +1,15 @@
 """Run one detector on test sets and save what it finds.
 
-    uv run python experiments/run_benchmark.py gliner                          # every dataset, clean
-    uv run python experiments/run_benchmark.py bert --datasets nemotron gretel
-    uv run python experiments/run_benchmark.py bert --model models/bert-noisy --name bert-noisy  # question 3
-    uv run python experiments/run_benchmark.py gliner --dates                  # comparison C
+    uv run python experiments/run/run_benchmark.py gliner                          # every dataset, clean
+    uv run python experiments/run/run_benchmark.py bert --datasets nemotron gretel
+    uv run python experiments/run/run_benchmark.py bert --model models/bert-noisy --name bert-noisy  # question 3
+    uv run python experiments/run/run_benchmark.py gliner --dates                  # comparison C
 
 For each dataset and version, it reads data/test/<dataset>_<version>.jsonl and writes
 results/predictions/<name>/<dataset>/<version>.jsonl, one line per example as soon as it is
 done, then compresses it to <version>.jsonl.gz once every example is done. After an
 interruption, run the same command again: examples already in the file are skipped. Then
-score everything with experiments/score.py.
+score everything with experiments/analyze/score.py.
 
 --dates (comparison C) reads the <version>_dates test sets, where every date is gold under
 DATE. Presidio and BERT then call their date class DATE, and GLiNER is asked for "date"
@@ -19,7 +19,7 @@ Next to each predictions file, a .meta.json records the model, its settings, the
 the time taken, and the checksum of the test set, so score.py can tell if the test set has
 changed since. It is written before the first prediction: a run only resumes a file made
 with the same test set, model, revision and cut-off. GLiNER uses the cut-off chosen once by
-experiments/tune_gliner.py.
+experiments/run/tune_gliner.py.
 """
 
 import argparse
@@ -55,7 +55,7 @@ def make_detector(name: str, model: str | None, device: str | None, dates: bool,
         return BertDetector(model=model, device=device, dates=dates)
     if threshold is None:
         if not THRESHOLD_FILE.exists():
-            raise SystemExit(f"{THRESHOLD_FILE} is missing; run: uv run python experiments/tune_gliner.py")
+            raise SystemExit(f"{THRESHOLD_FILE} is missing; run: uv run python experiments/run/tune_gliner.py")
         threshold = json.loads(THRESHOLD_FILE.read_text())["threshold"]
     return GlinerDetector(model=model, threshold=threshold, device=device, dates=dates)
 
@@ -101,7 +101,7 @@ def main() -> None:
         for test_version in versions:
             test_path = TEST_DIR / f"{dataset}_{test_version}.jsonl"
             if not test_path.exists():
-                raise SystemExit(f"{test_path} is missing; run experiments/prepare_data.py first")
+                raise SystemExit(f"{test_path} is missing; run experiments/prepare/prepare_data.py first")
             out = predictions_path(name, dataset, test_version, args.out)  # <version>.jsonl.gz
             partial = out.with_suffix("")  # <version>.jsonl, written while the run goes on
             meta_path = predictions_meta_path(out)

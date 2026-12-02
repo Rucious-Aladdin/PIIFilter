@@ -1,6 +1,6 @@
 """Confidence intervals and paired tests for question 1 (sections 6.4 and 6.5 of the report).
 
-    uv run python experiments/significance.py      # about 5 minutes on a laptop CPU
+    uv run python experiments/analyze/significance.py      # about 5 minutes on a laptop CPU
 
 For each comparison (A, B, A-dates, B-dates; see benchmark/analysis.py) and each dataset:
 

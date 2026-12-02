@@ -215,7 +215,7 @@ def match_counts(text: str, gold: list[Span], detected: list[Span], labels: list
     return gold_found, len(gold), found_ok, len(found)
 
 
-# Kinds of strict errors (experiments/paper_results.py).
+# Kinds of strict errors (experiments/report/paper_results.py).
 FN_TYPES = ("missed", "boundary", "wrong_label")
 FP_TYPES = ("spurious", "boundary", "wrong_label")
 

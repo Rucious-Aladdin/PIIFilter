@@ -10,7 +10,7 @@ Filtering afterwards gives the same spans as running GLiNER again with the highe
 then picks them from the highest score down, so lower-scored spans never change which
 higher-scored ones are picked.
 
-    uv run python experiments/tune_gliner.py
+    uv run python experiments/run/tune_gliner.py
 """
 
 import argparse

@@ -1,7 +1,7 @@
 """Sensitivity analyses for question 1 (S1, S2 and S4 of the Q1 report; S3 is in
-experiments/contamination.py).
+experiments/analyze/contamination.py).
 
-    uv run python experiments/sensitivity.py
+    uv run python experiments/analyze/sensitivity.py
 
 - S1: micro F2 and recall under looser matching rules (benchmark/analysis.py, match_counts);
 - S2: GLiNER's micro F2 as a function of its cut-off, from a run at cut-off 0.05 (the script
@@ -25,7 +25,7 @@ from benchmark.scoring import f_score, fmt
 
 RULES = ["strict", "same_span", "overlap_same_label", "overlap_any_label"]
 LOW_CUTOFF_RUN = ROOT / "data" / "analysis" / "predictions" / "gliner_cutoff_0.05"
-LOW_CUTOFF_COMMAND = ("uv run python experiments/run_benchmark.py gliner --threshold 0.05 "
+LOW_CUTOFF_COMMAND = ("uv run python experiments/run/run_benchmark.py gliner --threshold 0.05 "
                       "--out data/analysis/predictions --name gliner_cutoff_0.05")
 
 

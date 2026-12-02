@@ -8,8 +8,8 @@ whether a detector masks things that are not PII.
 <dataset>_clean_dates.jsonl has the same examples for comparison C: every date is gold,
 under DATE, and nothing is DATE_OF_BIRTH.
 
-    uv run python experiments/prepare_data.py                    # all three, at our sizes
-    uv run python experiments/prepare_data.py gretel --n 500     # one dataset, another size
+    uv run python experiments/prepare/prepare_data.py                    # all three, at our sizes
+    uv run python experiments/prepare/prepare_data.py gretel --n 500     # one dataset, another size
 
 Our sizes ("test_size" in benchmark/data.py) were chosen after timing the detectors:
 ai4privacy 10,000, Nemotron-PII 2,000, Gretel 2,962 (all its English test documents).
