@@ -1,0 +1,149 @@
+% Skeleton of the final presentation in the format of the announcement:
+% Problem Statement -> Background & Motivation -> Method -> Experiments (Results & Analysis).
+% Placeholders only: the content is decided together on December 3. final.tex is unchanged.
+% Compile with: latexmk -pdf skeleton.tex
+\documentclass[aspectratio=169, 11pt]{beamer}
+
+\input{tex/theme}
+
+% A placeholder slide: what it should say, which existing slide could fill it, and its time.
+%   \placeholder{content}{candidate slide in final.pdf, or "new"}{time}
+\newcommand{\placeholder}[3]{%
+  \begin{tikzpicture}
+    \node[draw=lightgray, line width=0.8pt, dashed, rounded corners=4pt, fill=lightgray!25,
+          text width=122mm, minimum height=44mm, inner sep=5mm, align=left] {%
+      {\color{postechred}\scriptsize\bfseries PLACEHOLDER}\par\vspace{2mm}
+      {\small #1}\par\vspace{4mm}
+      {\scriptsize\color{softgray}From: #2 \qquad Time: #3 \qquad Speaker: to decide}};
+  \end{tikzpicture}}
+
+\title{PIIGuard}
+\subtitle{Masking personal information before it reaches the LLM}
+\author{Louis Lenoble \quad Sunho Cha \quad Suseong Kim}
+\institute{CSED490E -- Intro. to Natural Language Processing \\ POSTECH}
+\date{Fall 2026}
+
+\begin{document}
+
+\input{tex/00_title}
+
+% ---------------------------------------------------------------
+\section{Problem Statement}
+% about 2:00
+
+\begin{frame}{The Problem}
+  \centering
+  \placeholder{Chatbot prompts carry personal data to a cloud LLM. The filter: detect, mask, send,
+  unmask, on the user's device. What the detector misses leaks.}{The Problem (Louis)}{1:00}
+\end{frame}
+
+\begin{frame}{Three Questions}
+  \centering
+  \placeholder{RQ1 clean text, RQ2 typing noise, RQ3 fine-tuning on noisy copies, each with a
+  one-line example.}{Three Questions (Louis)}{1:00}
+\end{frame}
+
+% ---------------------------------------------------------------
+\section{Background \& Motivation}
+% about 2:00
+
+\begin{frame}{Related Work}
+  \centering
+  \placeholder{PII detectors (rules, BERT taggers, GLiNER); prompt filters in front of LLMs (HaS,
+  PAPILLON, LLM Guard); NER breaks on typos and lowercase (Belinkov \& Bisk, Mayhew et al.).}{new
+  (paper, Section 2)}{1:00}
+\end{frame}
+
+\begin{frame}{The Gap and Our Hypotheses}
+  \centering
+  \placeholder{Zafar \& Nowaczyk (2026): detectors miss more PII on noisy text, but relaxed matching,
+  no fine-tuned encoders, no fix. Our hypotheses H1--H4.}{new + What We Expected (Louis)}{1:00}
+\end{frame}
+
+% ---------------------------------------------------------------
+\section{Method}
+% about 4:00
+
+\begin{frame}{Detectors}
+  \centering
+  \placeholder{Presidio (rules only), BERT (Gravitee, 28.5M), GLiNER (PII, 289M); all on a laptop
+  CPU; GLiNER's cut-off fixed once.}{Backup: Three Detectors (Louis)}{0:45}
+\end{frame}
+
+\begin{frame}{Test Sets, Labels and Scores}
+  \centering
+  \placeholder{ai4privacy, Nemotron-PII, Gretel; six labels; strict matching, F2, leak rate;
+  intervals and paired tests.}{Test Sets and Labels, How We Score (Louis)}{1:15}
+\end{frame}
+
+\begin{frame}{Noisy Test Sets}
+  \centering
+  \placeholder{Five kinds of typing noise plus a mix, about one edit per ten words; the gold spans
+  follow every edit; 36 noisy test sets.}{Six Kinds of Noise (Q2)}{1:00}
+\end{frame}
+
+\begin{frame}{Noise-Aware Fine-Tuning}
+  \centering
+  \placeholder{BERT fine-tuned on clean ai4privacy (a) or clean + one noisy copy each (b); same
+  settings and steps, three seeds; compared with each other only.}{Two Fine-Tuned Versions (Q3)}{1:00}
+\end{frame}
+
+% ---------------------------------------------------------------
+\section{Experiments: Results \& Analysis}
+% about 6:00
+
+\begin{frame}{RQ1: Clean Text}
+  \centering
+  \placeholder{F2 and leak rate of the three detectors; GLiNER leads on two datasets of three; rules
+  leak 57--87\%.}{Results on Clean Text (Louis)}{1:00}
+\end{frame}
+
+\begin{frame}{RQ1: A Fair Comparison of Dates}
+  \centering
+  \placeholder{Presidio and BERT only know ``any date''; with every date counted, BERT leads on
+  Gretel.}{The Date Trap, Results with the DATE Label (Louis)}{1:00}
+\end{frame}
+
+\begin{frame}{RQ2: What Noise Costs}
+  \centering
+  \placeholder{Change of F2 per kind of noise and detector; spaces cost the most, then typos.}{What
+  Noise Costs (Q2)}{1:00}
+\end{frame}
+
+\begin{frame}{RQ2: Which Detector Resists}
+  \centering
+  \placeholder{GLiNER loses less than BERT, except on lowercase; number formats break the rules.}{Which
+  Detector Resists? (Q2)}{1:00}
+\end{frame}
+
+\begin{frame}{RQ3: Fine-Tuning on Noise}
+  \centering
+  \placeholder{In domain: two thirds of the loss won back, no real cost on clean text. Other data:
+  better everywhere, clean included.}{In Its Own Domain, On Other Data (Q3)}{1:00}
+\end{frame}
+
+\begin{frame}{Analysis: Why Both Lose on Gretel}
+  \centering
+  \placeholder{Label conventions: ai4privacy's short addresses and e-mails without dots; noise
+  training cannot fix them.}{But Both Lose on Gretel (Q3)}{1:00}
+\end{frame}
+
+% ---------------------------------------------------------------
+\section{Conclusion}
+% about 1:00
+
+\begin{frame}{What We Expected, What We Found}
+  \centering
+  \placeholder{H1--H4 against the results, one line each.}{What We Expected, What We Found}{1:00}
+\end{frame}
+
+{\setbeamertemplate{footline}{}
+\begin{frame}[noframenumbering]
+  \vfill
+  {\fontsize{34}{38}\selectfont\bfseries Thank you}\par
+  \vspace{2mm}
+  {\large\color{softgray}Questions?}
+  \vfill
+\end{frame}}
+
+\end{document}

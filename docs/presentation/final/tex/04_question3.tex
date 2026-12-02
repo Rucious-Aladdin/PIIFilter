@@ -1,8 +1,10 @@
 % Section 4: Question 3 -- fine-tuning BERT on noisy text
-% Speaker: Sunho or Suseong (FIRST DRAFT by Louis, from docs/reports/q2_q3/ and the README: to review)
+% Speaker: Suseong
+% Numbers: docs/reports/q2_q3/ (mean of three seeds; red = difference established by paired tests)
 
 \section{Question 3: Training on Noise}
 
+% Method slide: belongs to a "Method" section if the deck is reordered
 \begin{frame}{Two Fine-Tuned Versions}
   \centering
   \begin{tikzpicture}[
@@ -17,14 +19,13 @@
   \end{tikzpicture}
 
   \vspace{7mm}
-  {\color{softgray}Same settings and the same 10,832 steps; three seeds each.\\
-  Both saw ai4privacy, so they are compared with each other only.}
+  {\color{softgray}Same settings and the same 10,832 steps; three seeds each. The noisy copies use
+  another seed than the test sets.\\ Both saw ai4privacy, so they are compared with each other only.}
   \source{Namysl et al.\ 2020}
 \end{frame}
 
 \begin{frame}{In Its Own Domain: Two Thirds Won Back}
   \centering
-  % mean F2 of three seeds, ai4privacy, all six labels
   {\footnotesize\color{softgray}F2 on ai4privacy, mean of three seeds}\par
   \vspace{2mm}
   \renewcommand{\arraystretch}{1.4}
@@ -37,9 +38,12 @@
 
   \vspace{7mm}
   {\large On mixed noise, (b) wins back 66\% of the loss of (a),\\ for 0.003 F2 on clean text.}
+
+  \vspace{2mm}
+  {\footnotesize\color{softgray}Won back: $+$0.047 [0.044, 0.050]. The cost on clean text is real but below 0.01.}
 \end{frame}
 
-\begin{frame}{On Other Data}
+\begin{frame}{On Other Data: Better Everywhere}
   \centering
   {\footnotesize\color{softgray}F2, mean of three seeds}\par
   \vspace{2mm}
@@ -53,8 +57,28 @@
   \end{tabular}
 
   \vspace{6mm}
-  Training on noise helps everywhere, clean text included.\par
+  {\large Training on noise helps on clean text too.}\par
   \vspace{2mm}
-  {\color{softgray}But on Gretel both stay below the original BERT (0.718): ai4privacy marks
-  addresses differently.}
+  {\color{softgray}It also leaks less: on Nemotron-PII mixed, 24.6\% $\rightarrow$ 12.9\%.
+  Every seed of (b) beats every seed of (a).}
+\end{frame}
+
+\begin{frame}{But Both Lose on Gretel: Label Conventions}
+  \centering
+  {\small Both versions stay below the original BERT on Gretel (0.51--0.53 against 0.72). Why?}\par
+  \vspace{6mm}
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabular}{@{}r@{\hspace{6mm}}l@{}}
+    {\scriptsize\color{softgray}GOLD (GRETEL)} & \ent{entblue}{41 Maple Street, Apt.\ 3, Springfield}{ADDRESS} \\[5mm]
+    {\scriptsize\color{softgray}FINE-TUNED BERT} & \ent{entblue}{41 Maple Street}{ADDRESS}, {\color{postechred}Apt.\ 3, Springfield} \\
+  \end{tabular}
+
+  \vspace{6mm}
+  {\footnotesize\color{softgray}ai4privacy marks only building number and street, so the models learned
+  short edges: address F2 on Gretel 0.80 $\rightarrow$ 0.13, and the rest of the address leaks.
+  Its e-mails never have a dot before the @, so \texttt{first.last@...} gets split.
+  Example made up.}
+
+  \vspace{4mm}
+  {\large Noise training cannot fix label conventions.}
 \end{frame}
