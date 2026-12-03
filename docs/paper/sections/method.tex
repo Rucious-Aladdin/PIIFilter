@@ -43,9 +43,10 @@ overlaps resolved, and same-label spans separated only by spaces joined.
 
 \paragraph{Comparisons.}
 Presidio cannot find names or addresses, and Presidio and BERT only know ``any date'', which
-we must map to \lbl{DATE\_OF\_BIRTH}. We therefore score four comparisons: \textbf{A}, the six
-labels (main); \textbf{B}, without names and addresses; and \textbf{A-dates} and \textbf{B-dates}
-(together \textbf{C}), where every date in the gold counts, under \lbl{DATE}.
+we must map to \lbl{DATE\_OF\_BIRTH}. We therefore score in settings that change one thing at a
+time: \textbf{A}, the six labels (main); \textbf{B}, without names and addresses, the labels rules
+can find; \textbf{B-dates}, B where every date in the gold counts, under \lbl{DATE}; and
+\textbf{A-dates}, the six labels with every date (A-dates and B-dates together: \textbf{C}).
 
 \subsection{Scores and statistics}
 A detection is correct only if its start, end and label equal those of a gold span (strict
