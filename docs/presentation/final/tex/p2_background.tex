@@ -1,0 +1,58 @@
+% Part 2: Background & Motivation -- related work and the gap, what we expected
+% Speaker: Louis
+% "What We Expected" is copied from tex/01_context.tex (Dec 3)
+
+\section{Background \& Motivation}
+
+\begin{frame}{Related Work and the Gap}
+  \centering
+  % what each study brings and what it leaves open (arXiv 2608.02616 and 2609.03464, checked Dec 3)
+  {\color{softgray}Filters such as HaS, LLM Guard and PAPILLON already hide PII before the LLM.}\par
+  \vspace{1mm}
+  {\large But how good is the detector inside them?}\par
+  \vspace{4mm}
+  \begin{tikzpicture}[
+      work/.style={draw=lightgray, line width=0.8pt, rounded corners=3pt, fill=white,
+                   text width=34mm, minimum height=31mm, align=center, font=\footnotesize,
+                   execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}},
+      arr/.style={-{Stealth[length=2.5mm]}, line width=1pt, postechred}]
+    \node[work] (u) at (0,0) {{\small\bfseries Uppala}\\ {\scriptsize\color{softgray}2026}\\[1.5mm]
+      {\scriptsize\color{softgray}BRINGS}\\ detectors compared on our three datasets\\[1.5mm]
+      {\scriptsize\color{softgray}MISSING}\\ {\color{postechred}noisy text}};
+    \node[work] (z) at (4.95,0) {{\small\bfseries Zafar \& Nowaczyk}\\ {\scriptsize\color{softgray}2026}\\[1.5mm]
+      {\scriptsize\color{softgray}BRINGS}\\ detectors miss more PII with typos\\[1.5mm]
+      {\scriptsize\color{softgray}MISSING}\\ {\color{postechred}PII models, a tested fix}};
+    \node[work, draw=postechred, line width=1.2pt] (p) at (9.9,0) {{\small\color{postechred}\bfseries PIIGuard}\\ {\scriptsize\color{softgray}ours}\\[1.5mm]
+      {\scriptsize\color{softgray}ADDS}\\ BERT and GLiNER for PII, on noisy text\\[1.5mm]
+      {\scriptsize\color{softgray}AND}\\ a tested fix};
+    \draw[arr] (u) -- (z);
+    \draw[arr] (z) -- (p);
+  \end{tikzpicture}
+
+  \source{Chen et al.\ 2023 \quad Protect AI 2023 \quad Li et al.\ 2025 \quad Uppala 2026 \quad Zafar \& Nowaczyk 2026}
+\end{frame}
+
+\begin{frame}{What We Expected}
+  % one row per hypothesis: the hypothesis in bold, the reason we had in gray just below
+  \small
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabular}{@{}l@{\hspace{5mm}}p{113mm}@{}}
+    {\color{postechred}\bfseries H1} {\scriptsize\color{softgray}Q1}
+      & \leavevmode{\bfseries Learned detectors beat the rules.}\newline
+        {\footnotesize\color{softgray}Why: rules need a fixed format, and names or addresses have none.} \\[2.5mm]
+    \midrule
+    {\color{postechred}\bfseries H2} {\scriptsize\color{softgray}Q1}
+      & \leavevmode{\bfseries Between BERT and GLiNER, no favourite.}\newline
+        {\footnotesize\color{softgray}Why: both are trained for PII.} \\[2.5mm]
+    \midrule
+    {\color{postechred}\bfseries H3} {\scriptsize\color{softgray}Q2}
+      & \leavevmode{\bfseries Learned detectors resist noise better than rules, and GLiNER best.}\newline
+        {\footnotesize\color{softgray}Why: one new separator breaks a rule. GLiNER's encoder saw more
+        varied text, and it labels whole spans, not token by token.} \\[2.5mm]
+    \midrule
+    {\color{postechred}\bfseries H4} {\scriptsize\color{softgray}Q3}
+      & \leavevmode{\bfseries Training on noisy copies wins much of the loss back.}\newline
+        {\footnotesize\color{softgray}Why: the usual fix for noisy input.} \\
+  \end{tabular}
+  \source{Hendrycks et al.\ 2020 \quad He et al.\ 2021 \quad Zaratiana et al.\ 2024 \quad Namysl et al.\ 2020}
+\end{frame}

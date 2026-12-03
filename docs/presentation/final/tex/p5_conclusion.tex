@@ -1,0 +1,53 @@
+% Part 5: Conclusion -- back to the hypotheses, references, closing slide
+% Speaker: Louis (or the whole team)
+% Copied from tex/05_conclusion.tex (Dec 3)
+
+\section{Conclusion}
+
+\begin{frame}{What We Expected, What We Found}
+  \small
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabular}{@{}l@{\hspace{3mm}}p{50mm}@{\hspace{5mm}}p{72mm}@{}}
+    & \textbf{Expected} & \textbf{Found} \\
+    \midrule
+    {\color{postechred}\bfseries H1} & Learned detectors beat the rules
+      & \leavevmode{\color{postechred}\bfseries Yes.} The rules leak 57--87\% of the PII. On their own labels, they can match BERT, never GLiNER. \\
+    {\color{postechred}\bfseries H2} & BERT or GLiNER: no favourite
+      & \leavevmode{\color{postechred}\bfseries GLiNER,} on two datasets of three. \\
+    {\color{postechred}\bfseries H3} & Learned detectors resist noise better, GLiNER most
+      & \leavevmode{\color{postechred}\bfseries Partly.} Number formats break the rules. GLiNER beats BERT,
+        except on lowercase. \\
+    {\color{postechred}\bfseries H4} & Training on noise wins the loss back
+      & \leavevmode{\color{postechred}\bfseries Yes.} Two thirds back in its own domain, and better on
+        other data too; but label conventions do not transfer. \\
+  \end{tabular}
+
+\end{frame}
+
+% Sources shown on the slides, in order of appearance (entries are in references.bib).
+% To add one: add the entry to references.bib, then its key to the \nocite list below.
+\begin{frame}[allowframebreaks]{References}
+  \nocite{chen2023has, protectai2023llmguard, li2025papillon, uppala2026opf, zafar2026mindthegap,
+          hendrycks2020pretrained, he2021debertav3, zaratiana2024gliner, namysl2020nat,
+          presidio, gravitee2026bertpii, zaratiana2024glinerpii,
+          ai4privacy2025open500k, steier2025nemotronpii, watson2024gretelfinance,
+          tjongkimsang2003conll}
+  \bibliographystyle{unsrt}
+  \bibliography{references}
+\end{frame}
+
+% ---------------------------------------------------------------
+% Closing slide
+% ---------------------------------------------------------------
+{\setbeamertemplate{footline}{}
+\begin{frame}[noframenumbering]
+  \begin{tikzpicture}[remember picture, overlay]
+    \fill[postechred] (current page.north west) rectangle
+      ([xshift=5mm]current page.south west);
+  \end{tikzpicture}
+  \vfill
+  {\fontsize{34}{38}\selectfont\bfseries Thank you}\par
+  \vspace{2mm}
+  {\large\color{softgray}Questions?}
+  \vfill
+\end{frame}}
