@@ -9,14 +9,16 @@ The tables shared with the results PDF come from experiments/report/results_tabl
   detectors and the two fine-tuned versions (mean of their seeds), from results/scores.json;
 - noise_bars.tex: a TikZ bar chart of the change of F2 on each noisy copy (comparison A), for
   the three detectors, from results/analysis/significance_noise.json; changes that are not
-  established are drawn faint.
+  established are drawn faint;
+- q1_a_to_b.tex and q1_b_to_b_dates.tex: the micro F2 of the three detectors on clean text from
+  comparison A to B, and from B to B-dates (see q1_bars below).
 
 The final slides use the same figure in their colors:
 
     uv run python experiments/report/paper_tables.py --slides
 
---slides also writes, for the slides only, q1_a_to_b.tex (comparison A outlined, B filled) and
-q1_b_to_b_dates.tex (B outlined, B-dates filled): TikZ bar charts of the micro F2 of the three
+--slides also writes q1_a_to_b.tex (comparison A outlined, B filled) and q1_b_to_b_dates.tex (B
+outlined, B-dates filled) in the slides' colors: TikZ bar charts of the micro F2 of the three
 detectors on clean text, from results/analysis/significance.json; a detector established as
 better than both others has its value in bold.
 """
@@ -104,7 +106,7 @@ def noise_bars(colors: dict = COLORS, out=OUT) -> None:
 
 
 def q1_bars(versions: tuple[str, str], legend: tuple[str, str], name: str,
-            colors: dict = SLIDE_COLORS, out=SLIDES_OUT) -> None:
+            colors: dict = SLIDE_COLORS, out=SLIDES_OUT, scale: float = 3) -> None:
     """Micro F2 of the three detectors on clean text in two comparisons of question 1 (A, A-dates,
     B or B-dates): the first as outlined bars, the second as filled bars, `legend` naming each."""
     sig = json.loads((ANALYSIS_DIR / "significance.json").read_text())
@@ -123,8 +125,7 @@ def q1_bars(versions: tuple[str, str], legend: tuple[str, str], name: str,
     bar, inner, gap = 0.40, 0.14, 0.28  # cm
     group = 2 * bar + inner
     panel = len(DETECTORS) * group + (len(DETECTORS) - 1) * gap
-    space = 0.5  # between panels
-    scale = 3  # cm per unit of F2
+    space = 0.5  # between panels; scale: cm per unit of F2
     lines = [r"\begin{tikzpicture}[font=\scriptsize]"]
     for p, dataset in enumerate(SOURCES):
         x0 = p * (panel + space)
@@ -159,17 +160,24 @@ def q1_bars(versions: tuple[str, str], legend: tuple[str, str], name: str,
     write(name, lines, out)
 
 
+def q1_figures(colors: dict, out, scale: float = 3) -> None:
+    """The two charts of question 1: from A to B, and from B to B-dates."""
+    q1_bars(("A", "B"), ("all six labels (A)", "without names and addresses (B)"), "q1_a_to_b",
+            colors, out, scale)
+    q1_bars(("B", "B-dates"), ("date of birth, none in ai4privacy (B)", "every date as DATE (B-dates)"),
+            "q1_b_to_b_dates", colors, out, scale)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--slides", action="store_true", help=f"write the figures for the slides ({SLIDES_OUT.relative_to(ROOT)})")
     if parser.parse_args().slides:
         noise_bars(SLIDE_COLORS, SLIDES_OUT)
-        q1_bars(("A", "B"), ("all six labels (A)", "without names and addresses (B)"), "q1_a_to_b")
-        q1_bars(("B", "B-dates"), ("date of birth, none in ai4privacy (B)", "every date as DATE (B-dates)"),
-                "q1_b_to_b_dates")
+        q1_figures(SLIDE_COLORS, SLIDES_OUT)
         return
     per_label_table()
     noise_bars()
+    q1_figures(COLORS, OUT, scale=2.4)
 
 
 if __name__ == "__main__":

@@ -16,8 +16,11 @@ Several systems mask or rewrite prompts before a remote model sees them: placeho
 anonymisation with local re-identification \citep{chen2023has, langchain2023pii,
 protectai2023llmguard}, local models that rewrite the request \citep{li2025papillon}, and
 user-led minimisation \citep{zhou2025rescriber}. All of them rely on a detector, usually Presidio
-or a NER model; \citet{uppala2026opf} evaluates one such filter across 32 benchmarks, domains and
-languages. None of these evaluates the detector on noisy prompts.
+or a NER model. \citet{uppala2026opf} evaluates one such filter, the OpenAI Privacy Filter,
+across 32 benchmarks, domains and languages, against Presidio, XLM-R, a general-purpose GLiNER and
+GPT-4o; our three datasets are among the benchmarks. This covers much of our RQ1, on clean text;
+we use detectors trained for PII (BERT and GLiNER), strict matching for every system, F2 and a
+leak rate. None of these evaluates the detector on noisy prompts.
 
 \paragraph{Noise and NER.}
 Character noise breaks neural models trained on clean text \citep{belinkov2018synthetic,

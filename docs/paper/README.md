@@ -13,7 +13,9 @@ First draft of the course paper, in the official ACL style
 | Limitations (required) and Ethics statement | not counted |
 | Appendices, after the references | not counted; the paper must be readable without them |
 
-The draft's main text ends on page 7 (about 6.3 pages), so there is room for about two pages more.
+The draft's main text ends on page 7, with the per-label table at the top of page 8 (about 7.3
+pages, since Figure 2 on the three scoring settings was added), so there is room for less than
+one page more.
 
 ## Files
 
@@ -28,7 +30,7 @@ The tables and the figure of noise costs are written from `results/`:
 
 ```bash
 uv run python experiments/report/results_tables.py --out docs/paper/tables   # tables shared with the results PDF
-uv run python experiments/report/paper_tables.py                             # per-label table, noise figure
+uv run python experiments/report/paper_tables.py                             # per-label table, noise figure, Q1 settings figure
 ```
 
 ## How to compile

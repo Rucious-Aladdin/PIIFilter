@@ -21,12 +21,31 @@ and 0.713; GLiNER is ahead in F1), and BERT leaks less (8.3\% against 19.5\%). F
 of these orders. Most of BERT's misses on ai4privacy are boundary errors (1,262 of its 2,420 false
 negatives overlap a gold value with the right label), which strict matching counts in full.
 
-\paragraph{The date trap.}
-Without names and addresses (comparison B), Presidio looks as good as BERT on Nemotron-PII and
-better on Gretel (Table~\ref{tab:other}, appendix). This is an artefact: both only have a class
-for any date, which we must call a date of birth, so every other date is a false positive. When
-every date counts (comparison C), Presidio's date precision on Nemotron-PII rises from 0.22 to
-0.96, and BERT becomes clearly best on Gretel (F2 0.787 against 0.595 for GLiNER).
+\paragraph{Fairer settings.}
+Figure~\ref{fig:settings} changes one thing at a time. Without names and addresses (B), the rules
+come close to BERT: they tie on Nemotron-PII and are ahead on Gretel. The lead on Gretel is an
+artefact of the date label: Presidio and BERT only have a class for any date, which we must call a
+date of birth, so every other date is a false positive (on Gretel, BERT has 137 correct dates of
+birth and 7,365 false ones). When every date counts (B-dates), Presidio's date precision on
+Nemotron-PII rises from 0.22 to 0.96, BERT becomes clearly best on Gretel and the rules last,
+while on Nemotron-PII the rules and BERT stay tied (0.791 and 0.784). GLiNER is above the rules in
+all twelve cases. With the six labels and every date (A-dates, Table~\ref{tab:other}), GLiNER still
+leads on ai4privacy and Nemotron-PII, and BERT on Gretel (0.787 against 0.595).
+
+\begin{figure*}[t]
+  \centering
+  \input{tables/q1_a_to_b}\par
+  \vspace{1mm}
+  {\footnotesize (a) From A to B: names and addresses removed.}\par
+  \vspace{3mm}
+  \input{tables/q1_b_to_b_dates}\par
+  \vspace{1mm}
+  {\footnotesize (b) From B to B-dates: every date counts, under \lbl{DATE}.}
+  \caption{Micro F2 of the three detectors on clean text, in settings that change one thing at a
+  time: the first setting is outlined, the second filled. Bold: established as better than both
+  other detectors.}
+  \label{fig:settings}
+\end{figure*}
 
 \subsection{RQ2: noisy text}
 \label{sec:rq2}
