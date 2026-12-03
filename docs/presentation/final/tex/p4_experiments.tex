@@ -1,0 +1,157 @@
+% Part 4: Experiments (Results & Analysis) -- question 1 (Louis), questions 2 and 3 (Suseong)
+% Numbers: results/analysis/significance.json (Q1), docs/reports/q2_q3/ and results/noise/ (Q2, Q3)
+% The charts of Q1 and Q2 are written by: uv run python experiments/report/paper_tables.py --slides
+% Frames copied (Dec 3) from tex/02_question1, 03_question2, 04_question3
+
+\section{Experiments: Results \& Analysis}
+
+% Q1 -- speaker: Louis
+% Three settings, each step changes one thing: A, B and B-dates in results/analysis/significance.json
+% (A-dates is in the backup slides). Charts written by: paper_tables.py --slides
+\begin{frame}{Q1: Three Scoring Settings}
+  \centering
+  \begin{tikzpicture}[
+      env/.style={draw=lightgray, line width=0.8pt, rounded corners=3pt, fill=white,
+                  text width=34mm, minimum height=27mm, align=center, font=\small},
+      arr/.style={-{Stealth[length=2.5mm]}, line width=1pt, postechred}]
+    \node[env] (a) at (0,0)    {{\color{postechred}\Large\bfseries A}\\[1mm] All six labels\\ of our plan\\[2mm]
+      {\footnotesize\color{softgray}Everything the filter\\ must hide}};
+    \node[env] (b) at (4.95,0)  {{\color{postechred}\Large\bfseries B}\\[1mm] Without names\\ and addresses\\[2mm]
+      {\footnotesize\color{softgray}Rules cannot find\\ them by design}};
+    \node[env] (c) at (9.9,0) {{\color{postechred}\Large\bfseries B-dates}\\[1mm] B, with every date\\ as DATE\\[2mm]
+      {\footnotesize\color{softgray}Presidio and BERT only\\ know \emph{any date}}};
+    \draw[arr] (a) -- (b);
+    \draw[arr] (b) -- (c);
+  \end{tikzpicture}
+
+  \vspace{6mm}
+  {\scriptsize\color{softgray}DATE OF BIRTH SCORED, WHAT PRESIDIO AND BERT FIND}\par
+  \vspace{2mm}
+  Born on \ent{entgreen}{3 May 1990}{CORRECT}, moved on \ent{postechred}{12 June 2015}{ERROR}
+\end{frame}
+
+\begin{frame}{Q1: From A to B}
+  \centering
+  % comparison A (outlined) and B (filled); the tables with the leak rates are in the backup slides
+  {\footnotesize\color{softgray}Micro F2. In bold: better than both other detectors, established by paired tests.}\par
+  \vspace{1mm}
+  \input{tex/generated/q1_a_to_b}
+
+  \vspace{2mm}
+  {\large On their own labels, the rules can match or beat BERT.}
+\end{frame}
+
+\begin{frame}{Q1: From B to B-dates}
+  \centering
+  % comparison B (outlined) and B-dates (filled): email, phone, date and card number only
+  {\footnotesize\color{softgray}Micro F2 on email, phone, date and card. In bold: better than both others, established.}\par
+  \vspace{1mm}
+  \input{tex/generated/q1_b_to_b_dates}
+
+  \vspace{2mm}
+  {\large On Gretel, the date label decides the ranking.}
+\end{frame}
+
+% Q2 -- speaker: Suseong
+\begin{frame}{Q2: What Noise Costs}
+  \centering
+  {\footnotesize\color{softgray}Change of F2 from clean text, six labels}\par
+  \vspace{1mm}
+  \resizebox{0.92\textwidth}{!}{\input{tex/generated/noise_bars}}
+
+  \vspace{2mm}
+  {\large Missing or extra spaces cost the most, then typos.}
+\end{frame}
+
+\begin{frame}{Q2: Which Detector Resists?}
+  \centering
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.32\textwidth}
+      \centering
+      {\color{postechred}\bfseries GLiNER beats BERT}\par
+      \vspace{3mm}
+      {\Large $-$0.02}\par
+      \vspace{2mm}
+      {\footnotesize\color{softgray}BERT loses 0.018--0.026 more F2 on mixed noise, on all three
+        datasets (95\% intervals below 0). Same for typos and spaces.}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \centering
+      {\color{postechred}\bfseries Except on lowercase}\par
+      \vspace{3mm}
+      {\Large 6.1\% $\rightarrow$ 9.0\%}\par
+      \vspace{2mm}
+      {\footnotesize\color{softgray}GLiNER's leak rate on ai4privacy: it uses capitals to find names.
+        BERT does not change at all: its tokenizer lowercases every text.}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \centering
+      {\color{postechred}\bfseries Number formats break rules}\par
+      \vspace{3mm}
+      {\Large $-$0.241}\par
+      \vspace{2mm}
+      {\footnotesize\color{softgray}Presidio's F2 on Nemotron-PII when every date counts and
+        separators change (BERT $-$0.066, GLiNER $-$0.035).}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% Q3 -- speaker: Suseong
+\begin{frame}{Q3: In Its Own Domain}
+  \centering
+  {\footnotesize\color{softgray}F2 on ai4privacy, mean of three seeds}\par
+  \vspace{2mm}
+  \renewcommand{\arraystretch}{1.4}
+  \begin{tabular}{@{}l@{\hspace{8mm}}c@{\hspace{8mm}}c@{\hspace{8mm}}c@{\hspace{8mm}}c@{}}
+                         & clean & typo & space & mixed \\
+    \midrule
+    (a) clean            & 0.986 & 0.873 & 0.848 & 0.915 \\
+    (b) clean + noisy    & 0.983 & \best{0.951} & \best{0.940} & \best{0.962} \\
+  \end{tabular}
+
+  \vspace{7mm}
+  {\large On mixed noise, (b) wins back 66\% of the loss of (a),\\ for 0.003 F2 on clean text.}
+
+  \vspace{2mm}
+  {\footnotesize\color{softgray}Won back: $+$0.047 [0.044, 0.050]. The cost on clean text is real but below 0.01.}
+\end{frame}
+
+\begin{frame}{Q3: On Other Data}
+  \centering
+  {\footnotesize\color{softgray}F2, mean of three seeds}\par
+  \vspace{2mm}
+  \renewcommand{\arraystretch}{1.4}
+  \begin{tabular}{@{}l@{\hspace{8mm}}c@{\hspace{6mm}}c@{\hspace{12mm}}c@{\hspace{6mm}}c@{}}
+                      & \multicolumn{2}{c}{Nemotron-PII} & \multicolumn{2}{c}{Gretel} \\
+                      & clean & mixed & clean & mixed \\
+    \midrule
+    (a) clean         & 0.713 & 0.630 & 0.508 & 0.461 \\
+    (b) clean + noisy & \best{0.781} & \best{0.756} & \best{0.534} & \best{0.521} \\
+  \end{tabular}
+
+  \vspace{6mm}
+  {\large Training on noise helps on clean text too.}\par
+  \vspace{2mm}
+  {\color{softgray}It also leaks less: on Nemotron-PII mixed, 24.6\% $\rightarrow$ 12.9\%.
+  Every seed of (b) beats every seed of (a).}
+\end{frame}
+
+\begin{frame}{Analysis: Why Both Lose on Gretel}
+  \centering
+  {\small Both versions stay below the original BERT on Gretel (0.51--0.53 against 0.72). Why?}\par
+  \vspace{6mm}
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabular}{@{}r@{\hspace{6mm}}l@{}}
+    {\scriptsize\color{softgray}GOLD (GRETEL)} & \ent{entblue}{41 Maple Street, Apt.\ 3, Springfield}{ADDRESS} \\[5mm]
+    {\scriptsize\color{softgray}FINE-TUNED BERT} & \ent{entblue}{41 Maple Street}{ADDRESS}, {\color{postechred}Apt.\ 3, Springfield} \\
+  \end{tabular}
+
+  \vspace{6mm}
+  {\footnotesize\color{softgray}ai4privacy marks only building number and street, so the models learned
+  short edges: address F2 on Gretel 0.80 $\rightarrow$ 0.13, and the rest of the address leaks.
+  Its e-mails never have a dot before the @, so \texttt{first.last@...} gets split.
+  Example made up.}
+
+  \vspace{4mm}
+  {\large Noise training cannot fix label conventions.}
+\end{frame}

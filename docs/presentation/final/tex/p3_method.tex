@@ -1,0 +1,124 @@
+% Part 3: Method -- the detectors, the test sets and labels, the scores, the noisy copies,
+% the fine-tuned versions
+% Speaker: Louis (to confirm with the team: the last two slides were written by Suseong)
+% Frames copied (Dec 3) from tex/06_backup.tex, 01_context, 02_question1, 03_question2, 04_question3
+
+\section{Method}
+
+\begin{frame}{Three Detectors}
+  \centering
+  % the detectors of the three questions, from the simplest to the largest
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabular}{@{}p{58mm}@{\hspace{6mm}}l@{\hspace{8mm}}r@{}}
+    \textbf{Detector} & \textbf{Finds PII by} & \textbf{Parameters} \\
+    \midrule
+    \leavevmode Presidio\newline{\scriptsize\color{softgray}Microsoft Presidio, rules only}
+      & patterns (rules) & none \\
+    \leavevmode BERT\newline{\scriptsize\color{softgray}gravitee-io/bert-small-pii-detection}
+      & a tag for each token & 28.5M \\
+    \leavevmode GLiNER\newline{\scriptsize\color{softgray}urchade/gliner\_multi\_pii-v1}
+      & a score for each span & 289M \\
+  \end{tabular}
+
+  \vspace{6mm}
+  % cut-off: experiments/run/tune_gliner.py (300 sentences of the ai4privacy train split)
+  {\color{softgray}GLiNER's cut-off, 0.35, was set once on 300 training sentences.}
+
+  \source{Microsoft Presidio \quad Gravitee 2026 \quad Zaratiana 2024}
+\end{frame}
+
+\begin{frame}{Test Sets and Labels}
+  \centering
+  % three kinds of text, from short sentences to long documents
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabular}{@{}l@{\hspace{8mm}}l@{\hspace{8mm}}r@{\hspace{8mm}}r@{}}
+    \textbf{Test set} & \textbf{Texts} & \textbf{Texts tested} & \textbf{Median length} \\
+    \midrule
+    ai4privacy     & short sentences      & 10,000 & 16 words \\
+    Nemotron-PII   & forms, emails, notes & 2,000  & 102 words \\
+    Gretel finance & financial documents  & 2,962  & 200 words \\
+  \end{tabular}
+
+  \vspace{4mm}
+  {\color{postechred}\bfseries Six labels}\par
+  \vspace{2mm}
+  \chip{NAME}\enspace\chip{EMAIL}\enspace\chip{PHONE}\enspace\chip{ADDRESS}\enspace
+  \chip{DATE\_OF\_BIRTH}\enspace\chip{CARD\_NUMBER}
+
+  \source{Ai4Privacy 2025 \quad Steier et al.\ 2025 \quad Watson et al.\ 2024}
+\end{frame}
+
+\begin{frame}{How We Score}
+  \centering
+  % three choices, each with the reason in one line
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.32\textwidth}
+      \centering
+      {\color{postechred}\bfseries Strict matching}\par
+      \vspace{3mm}
+      \hl{entblue}{Minji}\,Park\par
+      \vspace{2mm}
+      {\footnotesize\color{softgray}Only exact start, end and label count.
+        Half a name is a miss: ``Park'' still leaks.}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \centering
+      {\color{postechred}\bfseries F2, and F1}\par
+      \vspace{3mm}
+      {\large recall $\times$ 2}\par
+      \vspace{2mm}
+      {\footnotesize\color{softgray}A missed value leaks; an extra mask costs little.
+        F1 keeps us comparable with other work.}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \centering
+      {\color{postechred}\bfseries Leak rate}\par
+      \vspace{3mm}
+      {\large \% of PII sent}\par
+      \vspace{2mm}
+      {\footnotesize\color{softgray}The share of PII that reaches the LLM, even in part.}
+    \end{column}
+  \end{columns}
+
+  \source{Tjong Kim Sang \& De Meulder 2003}
+\end{frame}
+
+% Q2 (Suseong's slide)
+\begin{frame}{Noisy Test Sets}
+  \centering
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabular}{@{}l@{\hspace{6mm}}l@{\hspace{6mm}}l@{}}
+    \textbf{Kind} & \textbf{Edit} & {\color{softgray}Example (made up)} \\
+    \midrule
+    typo   & letter added, dropped, swapped, replaced & Call $\rightarrow$ C{\color{postechred}la}l \\
+    space  & space dropped or added                   & Minji Park $\rightarrow$ Minji{\color{postechred}P}ark \\
+    case   & capitals typed in lowercase              & Minji Park $\rightarrow$ {\color{postechred}m}inji {\color{postechred}p}ark \\
+    punct  & end-of-sentence punctuation dropped      & .com{\color{postechred}.} Call $\rightarrow$ .com Call \\
+    number & separators dropped or mixed              & 010-2345 $\rightarrow$ 010{\color{postechred}\textvisiblespace}2345 \\
+    mixed  & one of the five, at random               & \\
+  \end{tabular}
+
+  \vspace{4mm}
+  {\color{softgray}About one edit per ten words. Gold spans move with the text:\\
+  36 noisy test sets, with the same PII as the clean ones.}
+\end{frame}
+
+% Q3 (Suseong's slide)
+\begin{frame}{Noise-Aware Fine-Tuning}
+  \centering
+  \begin{tikzpicture}[
+      stage/.style={draw=lightgray, line width=0.8pt, rounded corners=3pt, fill=white,
+                    minimum width=40mm, minimum height=12mm, align=center, font=\small},
+      arr/.style={-{Stealth[length=2.5mm]}, line width=1pt, postechred}]
+    \node[stage, minimum width=30mm] (base) at (0,0) {BERT\\[-0.5mm]{\scriptsize\color{softgray}the one of Q1}};
+    \node[stage] (a) at (6.5,0.9)  {(a) clean\\[-0.5mm]{\scriptsize\color{softgray}115,533 ai4privacy records}};
+    \node[stage] (b) at (6.5,-0.9) {(b) clean + noisy\\[-0.5mm]{\scriptsize\color{softgray}the same, plus one noisy copy each}};
+    \draw[arr] (base.east) -- (a.west);
+    \draw[arr] (base.east) -- (b.west);
+  \end{tikzpicture}
+
+  \vspace{3mm}
+  {\color{softgray}Same settings and the same 10,832 steps; three seeds each. The noisy copies use
+  another seed than the test sets.\\ Both saw ai4privacy, so they are compared with each other only.}
+  \source{Namysl et al.\ 2020}
+\end{frame}
