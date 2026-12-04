@@ -1,27 +1,30 @@
 % Part 5: Conclusion -- back to the hypotheses, references, closing slide
-% Speaker: Louis (or the whole team)
-% Copied from tex/05_conclusion.tex (Dec 3)
+% Speaker: Suseong (about 1:00)
+% Copied from tex/05_conclusion.tex (Dec 3); H1 says "come close to", as slide "Q1: From A to B" (Dec 4)
 
 \section{Conclusion}
 
 \begin{frame}{What We Expected, What We Found}
+  \centering
   \small
-  \renewcommand{\arraystretch}{1.3}
-  \begin{tabular}{@{}l@{\hspace{3mm}}p{50mm}@{\hspace{5mm}}p{72mm}@{}}
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabular}{@{}l@{\hspace{3mm}}>{\raggedright\arraybackslash}p{53mm}@{\hspace{5mm}}>{\raggedright\arraybackslash}p{69mm}@{}}
     & \textbf{Expected} & \textbf{Found} \\
     \midrule
     {\color{postechred}\bfseries H1} & Learned detectors beat the rules
-      & \leavevmode{\color{postechred}\bfseries Yes.} The rules leak 57--87\% of the PII. On their own labels, they can match BERT, never GLiNER. \\
+      & \leavevmode{\color{postechred}\bfseries Yes.} The rules leak 57--87\% of the PII; on their own labels, they come close to BERT, never to GLiNER. \\
     {\color{postechred}\bfseries H2} & BERT or GLiNER: no favourite
       & \leavevmode{\color{postechred}\bfseries GLiNER,} on two datasets of three. \\
     {\color{postechred}\bfseries H3} & Learned detectors resist noise better, GLiNER most
-      & \leavevmode{\color{postechred}\bfseries Partly.} Number formats break the rules. GLiNER beats BERT,
+      & \leavevmode{\color{postechred}\bfseries Partly.} Number formats break the rules. GLiNER resists better than BERT,
         except on lowercase. \\
     {\color{postechred}\bfseries H4} & Training on noise wins the loss back
       & \leavevmode{\color{postechred}\bfseries Yes.} Two thirds back in its own domain, and better on
         other data too; but label conventions do not transfer. \\
   \end{tabular}
 
+  \vspace{4mm}
+  {\large Noise is cheap to fix; label conventions are not.}
 \end{frame}
 
 % Sources shown on the slides, in order of appearance (entries are in references.bib).
