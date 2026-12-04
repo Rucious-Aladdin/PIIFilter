@@ -20,7 +20,12 @@ The final slides use the same figure in their colors:
 --slides also writes q1_a_to_b.tex (comparison A outlined, B filled) and q1_b_to_b_dates.tex (B
 outlined, B-dates filled) in the slides' colors: TikZ bar charts of the micro F2 of the three
 detectors on clean text, from results/analysis/significance.json; a detector established as
-better than both others has its value in bold.
+better than both others has its value in bold. For question 3 it writes, from
+results/analysis/significance_noise.json (comparison A, fine-tuned versions: mean of three seeds):
+
+- q3_bars.tex: the micro F2 of the two fine-tuned versions on the clean and the mixed test sets,
+  (a) clean outlined and (b) clean + noisy filled, the established better one in bold;
+- q3_kinds.tex: a table of the same scores on every noisy copy, the established better one in red.
 """
 
 import argparse
@@ -28,7 +33,7 @@ import json
 import statistics
 
 from benchmark.data import ANALYSIS_DIR, ROOT, SOURCES
-from benchmark.names import DATASET_NAMES, DETECTOR_NAMES, DETECTORS, FINE_TUNED, NOISE_COPIES
+from benchmark.names import DATASET_NAMES, DETECTOR_NAMES, DETECTORS, FINE_TUNED, NOISE_COPIES, VERSIONS
 
 OUT = ROOT / "docs" / "paper" / "tables"
 SLIDES_OUT = ROOT / "docs" / "presentation" / "final" / "tex" / "generated"
@@ -105,6 +110,53 @@ def noise_bars(colors: dict = COLORS, out=OUT) -> None:
     write("noise_bars", lines, out)
 
 
+def paired_bars(panels: list, legend: tuple[str, str], name: str, out=SLIDES_OUT, scale: float = 3,
+                title_gap: float = 0.1, group_caption: str | None = None) -> None:
+    """A TikZ bar chart of F2 values in pairs: in each group, the first value as an outlined bar and
+    the second as a filled bar, `legend` naming each. `panels` is a list of (title, groups), every
+    panel with as many groups; a group is (label, color, (first, second), (bold first, bold second)).
+    The panel titles stand `title_gap` cm above the line of 1.00; `group_caption`, if any, names the
+    group labels, to the left of those of the first panel."""
+    bar, inner, gap = 0.40, 0.14, 0.28  # cm
+    group = 2 * bar + inner
+    groups = len(panels[0][1])
+    panel = groups * group + (groups - 1) * gap
+    space = 0.5  # between panels; scale: cm per unit of F2
+    lines = [r"\begin{tikzpicture}[font=\scriptsize]"]
+    for p, (title, bars) in enumerate(panels):
+        x0 = p * (panel + space)
+        x1 = x0 + panel
+        lines.append(rf"\node[anchor=south] at ({(x0 + x1) / 2:.2f},{scale + title_gap:.2f}) {{\small {title}}};")
+        for tick in (0.25, 0.50, 0.75, 1.00):
+            lines.append(rf"\draw[black!15] ({x0 - 0.1:.2f},{tick * scale:.2f}) -- ({x1 + 0.1:.2f},{tick * scale:.2f});")
+            if p == 0:
+                lines.append(rf"\node[anchor=east, text=black!60] at ({x0 - 0.1:.2f},{tick * scale:.2f}) {{{tick:.2f}}};")
+        lines.append(rf"\draw[black!50] ({x0 - 0.1:.2f},0) -- ({x1 + 0.1:.2f},0);")
+        for g, (label, color, values, bold) in enumerate(bars):
+            x = x0 + g * (group + gap)
+            for k, value in enumerate(values):  # outlined, then filled
+                xb = x + k * (bar + inner)
+                if k == 0:
+                    lines.append(rf"\draw[{color}, line width=0.8pt] ({xb + 0.02:.3f},0) rectangle ({xb + bar - 0.02:.3f},{value * scale:.3f});")
+                else:
+                    lines.append(rf"\fill[{color}] ({xb:.3f},0) rectangle ({xb + bar:.3f},{value * scale:.3f});")
+                text = rf"\textbf{{{value:.2f}}}" if bold[k] else f"{value:.2f}"
+                style = "text=black!55, font=\\tiny" if k == 0 else "text=black"  # the outlined value is smaller
+                lines.append(rf"\node[anchor=south, inner sep=1.5pt, {style}] at ({xb + bar / 2:.3f},{value * scale:.3f}) {{{text}}};")
+            lines.append(rf"\node[anchor=north, text=black!70] at ({x + group / 2:.3f},-0.05) {{{label}}};")
+        if p == 0 and group_caption:
+            lines.append(rf"\node[anchor=north east, text=black!50] at ({x0 - 0.1:.2f},-0.05) {{{group_caption}}};")
+    char = 0.125  # cm per character of the legend, about
+    second = 0.32 + char * len(legend[0]) + 0.6  # where the second item starts
+    y, x = -0.65, (len(panels) * (panel + space) - space - second - 0.3 - char * len(legend[1])) / 2
+    lines.append(rf"\draw[black!60, line width=0.8pt] ({x + 0.02:.2f},{y - 0.1:.2f}) rectangle ({x + 0.27:.2f},{y + 0.1:.2f});")
+    lines.append(rf"\node[anchor=west] at ({x + 0.32:.2f},{y:.2f}) {{{legend[0]}}};")
+    lines.append(rf"\fill[black!60] ({x + second:.2f},{y - 0.1:.2f}) rectangle ({x + second + 0.25:.2f},{y + 0.1:.2f});")
+    lines.append(rf"\node[anchor=west] at ({x + second + 0.3:.2f},{y:.2f}) {{{legend[1]}}};")
+    lines.append(r"\end{tikzpicture}")
+    write(name, lines, out)
+
+
 def q1_bars(versions: tuple[str, str], legend: tuple[str, str], name: str,
             colors: dict = SLIDE_COLORS, out=SLIDES_OUT, scale: float = 3) -> None:
     """Micro F2 of the three detectors on clean text in two comparisons of question 1 (A, A-dates,
@@ -122,42 +174,49 @@ def q1_bars(versions: tuple[str, str], legend: tuple[str, str], name: str,
                 return d
         return None
 
-    bar, inner, gap = 0.40, 0.14, 0.28  # cm
-    group = 2 * bar + inner
-    panel = len(DETECTORS) * group + (len(DETECTORS) - 1) * gap
-    space = 0.5  # between panels; scale: cm per unit of F2
-    lines = [r"\begin{tikzpicture}[font=\scriptsize]"]
-    for p, dataset in enumerate(SOURCES):
-        x0 = p * (panel + space)
-        x1 = x0 + panel
-        lines.append(rf"\node[anchor=south] at ({(x0 + x1) / 2:.2f},{scale + 0.1:.2f}) {{\small {DATASET_NAMES[dataset]}}};")
-        for tick in (0.25, 0.50, 0.75, 1.00):
-            lines.append(rf"\draw[black!15] ({x0 - 0.1:.2f},{tick * scale:.2f}) -- ({x1 + 0.1:.2f},{tick * scale:.2f});")
-            if p == 0:
-                lines.append(rf"\node[anchor=east, text=black!60] at ({x0 - 0.1:.2f},{tick * scale:.2f}) {{{tick:.2f}}};")
-        lines.append(rf"\draw[black!50] ({x0 - 0.1:.2f},0) -- ({x1 + 0.1:.2f},0);")
+    panels = []
+    for dataset in SOURCES:
         winners = [best(version, dataset) for version in versions]
-        for d, detector in enumerate(DETECTORS):
-            x = x0 + d * (group + gap)
-            for k, version in enumerate(versions):  # outlined, then filled
-                xb, value = x + k * (bar + inner), f2(version, dataset, detector)
-                if k == 0:
-                    lines.append(rf"\draw[{colors[detector]}, line width=0.8pt] ({xb + 0.02:.3f},0) rectangle ({xb + bar - 0.02:.3f},{value * scale:.3f});")
-                else:
-                    lines.append(rf"\fill[{colors[detector]}] ({xb:.3f},0) rectangle ({xb + bar:.3f},{value * scale:.3f});")
-                text = rf"\textbf{{{value:.2f}}}" if detector == winners[k] else f"{value:.2f}"
-                style = "text=black!55, font=\\tiny" if k == 0 else "text=black"  # the outlined value is smaller
-                lines.append(rf"\node[anchor=south, inner sep=1.5pt, {style}] at ({xb + bar / 2:.3f},{value * scale:.3f}) {{{text}}};")
-            lines.append(rf"\node[anchor=north, text=black!70] at ({x + group / 2:.3f},-0.05) {{{DETECTOR_NAMES[detector]}}};")
-    char = 0.125  # cm per character of the legend, about
-    second = 0.32 + char * len(legend[0]) + 0.6  # where the second item starts
-    y, x = -0.65, (len(SOURCES) * (panel + space) - space - second - 0.3 - char * len(legend[1])) / 2
-    lines.append(rf"\draw[black!60, line width=0.8pt] ({x + 0.02:.2f},{y - 0.1:.2f}) rectangle ({x + 0.27:.2f},{y + 0.1:.2f});")
-    lines.append(rf"\node[anchor=west] at ({x + 0.32:.2f},{y:.2f}) {{{legend[0]}}};")
-    lines.append(rf"\fill[black!60] ({x + second:.2f},{y - 0.1:.2f}) rectangle ({x + second + 0.25:.2f},{y + 0.1:.2f});")
-    lines.append(rf"\node[anchor=west] at ({x + second + 0.3:.2f},{y:.2f}) {{{legend[1]}}};")
-    lines.append(r"\end{tikzpicture}")
-    write(name, lines, out)
+        panels.append((DATASET_NAMES[dataset], [
+            (DETECTOR_NAMES[d], colors[d], tuple(f2(v, dataset, d) for v in versions),
+             tuple(d == w for w in winners)) for d in DETECTORS]))
+    paired_bars(panels, legend, name, out, scale)
+
+
+def q3_scores() -> tuple[dict, dict]:
+    """Micro F2 of the fine-tuned versions in comparison A, {(model, dataset, version): f2}, and
+    the version established as better on each test set, {(dataset, version): model or None}."""
+    sig = json.loads((ANALYSIS_DIR / "significance_noise.json").read_text())
+    f2 = {(model, dataset, version): sig["scores"][f"A/{dataset}"]["models"][model][version]["f2"][0]
+          for model in FINE_TUNED for dataset in SOURCES for version in VERSIONS}
+    better = {"noisy-trained better": "bert-noisy", "clean-trained better": "bert-clean"}
+    best = {(t["dataset"], t["version"]): better.get(t["verdict"]) for t in sig["tests"]
+            if (t["family"], t["comparison"], t["metric"]) == ("q3_difference", "A", "f2")}
+    return f2, best
+
+
+def q3_figures(out=SLIDES_OUT, colors: dict = SLIDE_COLORS, scale: float = 2.3) -> None:
+    """The chart of question 3 (clean and mixed) and the table of every noisy copy, for the slides."""
+    f2, best = q3_scores()
+    models = tuple(FINE_TUNED)  # (a) clean, then (b) clean + noisy
+    panels = [(DATASET_NAMES[dataset], [
+        (kind, colors["bert"], tuple(f2[(m, dataset, version)] for m in models),
+         tuple(best[(dataset, version)] == m for m in models))
+        for kind, version in (("clean", "clean"), ("mixed", "noisy_mixed"))]) for dataset in SOURCES]
+    paired_bars(panels, ("(a) trained on clean", "(b) trained on clean + noisy"), "q3_bars", out, scale,
+                title_gap=0.4, group_caption="test set:")  # title_gap: values near 1.00
+
+    names = {"bert-clean": "(a) clean", "bert-noisy": "(b) clean + noisy"}
+    lines = [r"\begin{tabular}{@{}ll@{\hspace{4mm}}" + "c" * len(VERSIONS) + "@{}}",
+             r"& {\scriptsize\color{softgray}TRAINED ON} & \multicolumn{" + str(len(VERSIONS)) + r"}{c}{\scriptsize\color{softgray}TEST SET} \\",
+             " & & " + " & ".join(v.removeprefix("noisy_") for v in VERSIONS) + r" \\"]
+    for dataset in SOURCES:
+        lines.append(r"\midrule")
+        for j, m in enumerate(models):
+            cells = [rf"\best{{{f2[(m, dataset, v)]:.3f}}}" if best[(dataset, v)] == m else f"{f2[(m, dataset, v)]:.3f}"
+                     for v in VERSIONS]
+            lines.append(f"{DATASET_NAMES[dataset] if j == 0 else ''} & {names[m]} & " + " & ".join(cells) + r" \\")
+    write("q3_kinds", lines + [r"\end{tabular}"], out)
 
 
 def q1_figures(colors: dict, out, scale: float = 3) -> None:
@@ -174,6 +233,7 @@ def main() -> None:
     if parser.parse_args().slides:
         noise_bars(SLIDE_COLORS, SLIDES_OUT)
         q1_figures(SLIDE_COLORS, SLIDES_OUT)
+        q3_figures()
         return
     per_label_table()
     noise_bars()

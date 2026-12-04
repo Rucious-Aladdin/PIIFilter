@@ -1,6 +1,7 @@
 % Backup slides, shown only to answer questions (after \appendix: not counted in the total)
 % The two tables of Q1 (six labels, with the leak rates), then the slides of tex/06_backup.tex (Dec 3)
-% without "Three Detectors" (now in the Method part) and "Labels the Rules Can Find" (now a chart in part 4)
+% without "Three Detectors" (now in the Method part) and "Labels the Rules Can Find" (now a chart in part 4),
+% then Q3 on every kind of noise (Dec 4)
 
 \begin{frame}{Backup: Setting A, with Leak Rates}
   \centering
@@ -105,4 +106,18 @@
 
   \vspace{5mm}
   {\color{softgray}Presidio loads no model: its RAM comes from the libraries it imports.}
+\end{frame}
+
+% Q3 -- table written by: uv run python experiments/report/paper_tables.py --slides (q3_kinds)
+\begin{frame}{Backup: Q3 on Every Kind of Noise}
+  \centering
+  {\footnotesize\color{softgray}Micro F2, setting A, mean of three seeds. In red: better, established by paired tests.}\par
+  \vspace{1mm}
+  \renewcommand{\arraystretch}{1.05}
+  \setlength{\tabcolsep}{4pt}
+  {\small\input{tex/generated/q3_kinds}}
+
+  \vspace{1mm}
+  {\footnotesize\color{softgray}Lowercase changes nothing: BERT is uncased. Seed standard deviation at most 0.002 on ai4privacy,
+  0.025 elsewhere; wherever (b) is better, its lowest seed beats the highest seed of (a).}
 \end{frame}

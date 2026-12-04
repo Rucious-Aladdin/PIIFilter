@@ -1,0 +1,13 @@
+\begin{tabular}{@{}ll@{\hspace{4mm}}ccccccc@{}}
+& {\scriptsize\color{softgray}TRAINED ON} & \multicolumn{7}{c}{\scriptsize\color{softgray}TEST SET} \\
+ & & clean & typo & space & case & punct & number & mixed \\
+\midrule
+ai4privacy & (a) clean & 0.986 & 0.873 & 0.848 & 0.986 & 0.978 & 0.971 & 0.915 \\
+ & (b) clean + noisy & 0.983 & \best{0.951} & \best{0.940} & 0.983 & 0.976 & \best{0.981} & \best{0.962} \\
+\midrule
+Nemotron-PII & (a) clean & 0.713 & 0.596 & 0.601 & 0.713 & 0.684 & 0.690 & 0.630 \\
+ & (b) clean + noisy & \best{0.781} & \best{0.742} & \best{0.730} & \best{0.781} & \best{0.750} & \best{0.786} & \best{0.756} \\
+\midrule
+Gretel & (a) clean & 0.508 & 0.417 & 0.425 & 0.508 & 0.509 & 0.509 & 0.461 \\
+ & (b) clean + noisy & \best{0.534} & \best{0.499} & \best{0.496} & \best{0.534} & \best{0.548} & \best{0.536} & \best{0.521} \\
+\end{tabular}
