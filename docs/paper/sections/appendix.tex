@@ -1,7 +1,8 @@
 \section{Labels}
 \label{app:labels}
 
-\begin{table*}[h]
+% Before the text: read while this page is being filled, it reaches the top of the next one
+\begin{table*}[t]
   \centering\footnotesize
   \begin{tabular}{@{}llll@{}}
     \toprule
@@ -14,22 +15,57 @@
     \lbl{DATE\_OF\_BIRTH} & (none) & date\_of\_birth & date\_of\_birth \\
     \lbl{CARD\_NUMBER} & creditcardnumber & credit\_debit\_card & credit\_card\_number \\
     \midrule
-    \lbl{DATE} (C) & date & date, date\_of\_birth, date\_time & date, date\_of\_birth, date\_time \\
+    \lbl{DATE} (-dates) & date & date, date\_of\_birth, date\_time & date, date\_of\_birth, date\_time \\
     \bottomrule
   \end{tabular}
-  \caption{Dataset labels mapped to ours; all others are dropped. Comparison C puts every date
-  under \lbl{DATE}. Presidio's classes \textsc{email\_address}, \textsc{phone\_number},
-  \textsc{credit\_card} and \textsc{date\_time}, and BERT's \textsc{person}, \textsc{email\_address},
-  \textsc{phone\_number}, \textsc{location}, \textsc{date\_time} and \textsc{credit\_card}, are
-  mapped to ours, any date to \lbl{DATE\_OF\_BIRTH} (or \lbl{DATE} in C).}
+  \caption{The labels of each dataset (columns) that become each of our six labels (rows). Every
+  other label is dropped from the gold spans. The last row is used only when every date counts
+  (A-dates and B-dates), where it takes the place of \lbl{DATE\_OF\_BIRTH}.}
   \label{tab:labels}
 \end{table*}
+
+Each dataset names its labels in its own way. Table~\ref{tab:labels} maps them to our six labels;
+every other label is dropped, from the gold spans and from the detections. Presidio's classes
+\textsc{email\_address}, \textsc{phone\_number}, \textsc{credit\_card} and \textsc{date\_time}, and
+BERT's \textsc{person}, \textsc{email\_address}, \textsc{phone\_number}, \textsc{location},
+\textsc{date\_time} and \textsc{credit\_card}, are mapped to ours. Their only date class goes to
+\lbl{DATE\_OF\_BIRTH}, or to \lbl{DATE} when every date counts, and \textsc{location} to \lbl{ADDRESS}.
+GLiNER is given plain-word names (\textit{person}, \textit{email}, \textit{phone number},
+\textit{street address}, \textit{date of birth} or, when every date counts, \textit{date}, and \textit{credit card
+number}), so its output needs no mapping.
+
+\section{GLiNER's Cut-off}
+\label{app:cutoff}
+
+GLiNER gives each span it finds a score from 0 to 1 and keeps the spans above a cut-off. We chose
+the cut-off once, before scoring any test set, on 300 English sentences drawn with seed 0 from the
+ai4privacy \emph{train} split, which no test set comes from. We ran GLiNER on them with our label
+names, kept the spans at every cut-off from 0.05 to 0.95 in steps of 0.05, and scored each cut-off
+with micro F2 under strict matching, on the five labels these sentences have (no birth
+date). The highest F2 wins, the lowest cut-off on a tie: 0.35, with 0.861
+(Figure~\ref{fig:cutoff}). The curve is flat around it (0.858--0.861 from 0.25 to 0.60) and falls
+at both ends (0.844 at 0.05, 0.733 at 0.95).
+
+\begin{figure}[h]
+  \centering
+  \input{tables/gliner_cutoff}
+  \caption{GLiNER's micro F2 at each cut-off: on the 300 training sentences that chose 0.35
+  (the dotted vertical line marks 0.35), and, computed afterwards for comparison, on the three clean test sets (comparison A).
+  Dashed: BERT's F2 on the same test set.}
+  \label{fig:cutoff}
+\end{figure}
+
+The test sets were scored at the other cut-offs only afterwards, as a check. The chosen cut-off is
+within 0.003 of the best F2 on ai4privacy (0.867) and Nemotron-PII (0.823 against 0.826 at 0.60),
+and within 0.006 on Gretel (0.713 against 0.719 at 0.20--0.25). The order of RQ1 does not depend on
+it: GLiNER stays above BERT on ai4privacy and Nemotron-PII at every cut-off from 0.05 to 0.90, and
+on Gretel it never gets clearly ahead (at best 0.719 against 0.718).
 
 \section{Noisy Test Sets}
 \label{app:noise}
 
 Each kind of noise edits only its own places: words of three or more letters (\textit{typo}),
-single spaces between words or words of four or more letters (\textit{space}), words with a
+a single space between words, or a word of four or more letters for an added space (\textit{space}), words with a
 capital (\textit{case}), \texttt{.,;:!?} followed by a space or the end of the text
 (\textit{punct}, so \texttt{x@y.com} and \texttt{1,234} are never touched), and digit groups
 with separators (\textit{number}: all separators dropped with probability 1/2, otherwise each
@@ -61,7 +97,9 @@ checksum of every file, is part of the released code.
     Time & about 2 min per run, one GPU \\
     \bottomrule
   \end{tabular}
-  \caption{Fine-tuning settings, the same for both versions.}
+  \caption{Fine-tuning of BERT (\S\ref{sec:finetune}). Both versions share every setting and
+  the number of steps; (b) only adds one noisy copy of each record, so it makes 1.5 passes over
+  its data where (a) makes 3.}
   \label{tab:train}
 \end{table}
 
@@ -73,33 +111,82 @@ BERT's classes (\lbl{NAME} as \textsc{person}, \lbl{ADDRESS} as \textsc{location
 \section{Additional Results}
 \label{app:results}
 
-\begin{table*}[h]
+Table~\ref{tab:other} gives the clean scores of RQ1 in the other comparisons. For RQ2,
+Table~\ref{tab:noise} gives the numbers behind Figure~\ref{fig:noise}, with BERT's change minus
+GLiNER's, Table~\ref{tab:noiseleak} the leak rates, and Table~\ref{tab:noisedates} the changes when
+every date counts.
+
+\begin{table*}[t]
   \centering\small
   \input{tables/clean_other}
-  \caption{Micro F2 on the clean test sets in the other comparisons: B (e-mail, phone, date of
-  birth, card number), A-d = A-dates (six labels, every date), B-d = B-dates. Bold: established
-  as better than both other off-the-shelf detectors.}
+  \caption{Micro F2 on the clean test sets in the comparisons other than A: B (e-mail, phone,
+  date of birth, card number), A-d = A-dates (the six labels, with every date scored), B-d =
+  B-dates. Fine-tuned versions: mean of three seeds. Bold: established as better than both other
+  off-the-shelf detectors (the fine-tuned versions are not in these tests).}
   \label{tab:other}
 \end{table*}
 
-\begin{table*}[h]
+\begin{table*}[t]
+  \centering\small
+  \input{tables/q2_f2}
+  \caption{RQ2: micro F2 of the three detectors on the clean test set and its change on each noisy
+  copy, comparison A. \ns{Grey}: change not established. Below the rule, \textit{BERT $-$ GLiNER}:
+  BERT's change minus GLiNER's (negative: BERT loses more); only its 95\% interval was computed (no test, no minimum effect),
+  and it is grey when that interval contains 0.}
+  \label{tab:noise}
+\end{table*}
+
+\begin{table*}[t]
   \centering\small
   \input{tables/q2_leak}
-  \caption{Leak rate (\%) on the clean test set and its change in points on each noisy copy,
-  comparison A (higher is worse). \ns{Gray}: change not established.}
+  \caption{RQ2 in leak rate: the share (\%) of gold values that the three detectors leave at least
+  partly unmasked on the clean test set, and its change in points on each noisy copy, comparison
+  A (positive: more leaks). \ns{Grey}: change not established.}
   \label{tab:noiseleak}
 \end{table*}
 
-\begin{table*}[h]
+\begin{table*}[t]
   \centering\small
   \input{tables/q2_f2_dates}
-  \caption{As Table~\ref{tab:noise}, comparison A-dates (every date scored).}
+  \caption{RQ2 when every date counts (comparison A-dates: the six labels, with every date
+  scored under \lbl{DATE}): micro F2 of the three detectors on the clean test set and its change
+  on each noisy copy. \ns{Grey}: change not established.}
   \label{tab:noisedates}
 \end{table*}
 
-\begin{table*}[h]
+\section{The Fine-Tuned Versions and the Original BERT}
+\label{app:original}
+
+The two fine-tuned versions of RQ3 start from the benchmark's BERT, but are trained on ai4privacy
+only, while the original was trained on a larger mix that includes Gretel documents
+(\S\ref{sec:conventions}). Tables~\ref{tab:origclean} to~\ref{tab:finetunedates} set them side by
+side, for reference only: the original BERT is in italics and was not part of the tests of RQ3.
+
+\begin{table*}[t]
+  \centering\small
+  \input{tables/clean_A_bert}
+  \caption{The original BERT (italics, for reference) and the two fine-tuned versions (mean of
+  three seeds) on the clean test sets, comparison A: micro scores with strict matching and leak
+  rate in \%, with 95\% intervals, as in Table~\ref{tab:clean}. The original BERT was not part of
+  the tests of RQ3.}
+  \label{tab:origclean}
+\end{table*}
+
+\begin{table*}[t]
+  \centering\small
+  \input{tables/q3_f2_original}
+  \caption{Micro F2 of the original BERT (italics, for reference) and of the two fine-tuned
+  versions (mean of three seeds) on the clean test set and each noisy copy, comparison A.
+  \textit{difference}: (b) minus (a), \textbf{bold} when established, \ns{grey} when not, as in
+  Table~\ref{tab:finetune}.}
+  \label{tab:origf2}
+\end{table*}
+
+\begin{table*}[t]
   \centering\small
   \input{tables/q3_f2_dates}
-  \caption{As Table~\ref{tab:finetune}, comparison A-dates (every date scored).}
+  \caption{Table~\ref{tab:origf2} when every date counts (comparison A-dates): micro F2 of the
+  original BERT (italics) and the two fine-tuned versions on the clean test set and each noisy
+  copy. \textit{difference}: (b) minus (a), \textbf{bold} when established, \ns{grey} when not.}
   \label{tab:finetunedates}
 \end{table*}

@@ -98,10 +98,14 @@ uv run python experiments/analyze/summarize_noise.py   # Q2/Q3 tables (--dates f
 uv run python experiments/analyze/summarize_data.py    # noisy test sets and training runs
 uv run python experiments/analyze/sensitivity.py       # needs a GLiNER run at cut-off 0.05 (see the script)
 uv run python experiments/analyze/contamination.py     # did BERT see our Gretel documents?
+uv run python experiments/analyze/boundaries.py       # Q3: edges of addresses and e-mails (label conventions)
+uv run python experiments/analyze/noise_rate.py       # Q2/Q3: scores as the noise grows (needs extra runs, see the script)
+uv run python experiments/analyze/representations.py  # Q3: BERT's hidden states layer by layer (GPU)
 
 # 4. Tables
 uv run python experiments/report/paper_results.py      # results/paper/
 uv run python experiments/report/results_tables.py     # docs/reports/results_tables/tables/
+uv run python experiments/report/results_tables.py --paper && uv run python experiments/report/paper_tables.py   # docs/paper/tables/
 ```
 
 Each script describes its inputs, outputs and options at its top (`--help`). A run of

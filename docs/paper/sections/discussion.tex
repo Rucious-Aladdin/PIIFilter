@@ -1,49 +1,7 @@
 \section{Discussion}
 
-\begin{table}[t]
-  \centering\footnotesize
-  \setlength{\tabcolsep}{3pt}
-  \begin{tabular}{@{}lp{26mm}p{40mm}@{}}
-    \toprule
-    & Expected & Found \\
-    \midrule
-    H1 & Learned detectors beat rules & \textbf{Yes.} Rules leak 57--87\% of the PII. \\
-    H2 & BERT and GLiNER level & \textbf{No:} GLiNER leads on 2 datasets of 3. \\
-    H3 & Learned detectors, GLiNER most, resist noise & \textbf{Partly.} GLiNER beats BERT except on lowercase; rules break on number formats. \\
-    H4 & Noisy copies win the loss back & \textbf{Yes:} 2/3 in domain, and better on other data, clean included. \\
-    \bottomrule
-  \end{tabular}
-  \caption{The hypotheses of the introduction against the results.}
-  \label{tab:hypotheses}
-\end{table}
-
-Table~\ref{tab:hypotheses} sums up the four hypotheses. Below, we look at why the results came out
-this way.
-
-\paragraph{Why spaces and typos.}
-A word glued to its neighbour or split in two changes the tokens a model sees, so the predicted
-edges move and strict matching counts a miss, even when the value is found in part. The edits do
-not need to touch the value: on Nemotron-PII and Gretel only 2--4\% of the space edits fall inside
-a PII value, yet BERT loses about 0.07 F2 there. GLiNER loses less, plausibly because it scores
-whole spans rather than tagging token by token, except when the cue it relies on, the capital
-letter, disappears.
-
-\paragraph{Span conventions decide transfer.}
-\label{sec:conventions}
-Why do both fine-tuned versions fall below the original BERT on Gretel (0.51--0.53 against
-0.72)? Table~\ref{tab:perlabel} breaks the scores down by label: mostly through addresses (2,322 of Gretel's 8,384 gold values): their F2 falls from 0.80
-for the original BERT to 0.13 for both versions. ai4privacy marks only the building number and
-the street as an address; city, zip code and flat number are other labels. The fine-tuned models
-learned these short edges: of Gretel's gold addresses, version (a) (seed 0) predicts 55\% shorter
-than the gold and splits 20\% into pieces, and misses only 10\%. The rest of each address stays
-unmasked, which the leak rate shows (Table~\ref{tab:wonback}). E-mails behave the same way: no
-ai4privacy e-mail has a dot before the \texttt{@} (0 of 13,282), and both versions split addresses
-such as \texttt{first.last@domain}, which the original BERT tags whole. Without names and addresses
-(comparison B), both versions are \emph{above} the original BERT on Gretel (0.507 and 0.524
-against 0.459). The original BERT also had a head start: its training data includes Gretel
-documents from the same generator. Noise-aware training does not fix conventions, but it halves
-some of their cost (Nemotron-PII e-mails: F2 0.63 for (a), 0.82 for (b)).
-
+% Before the hypotheses table: LaTeX keeps floats in order, so this two-column table can only reach
+% the top of the next page if no earlier one-column float is still waiting
 \begin{table*}[t]
   \centering\small
   \input{tables/per_label}
@@ -52,16 +10,93 @@ some of their cost (Nemotron-PII e-mails: F2 0.63 for (a), 0.82 for (b)).
   \label{tab:perlabel}
 \end{table*}
 
+\begin{table}[t]
+  \centering\footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{@{}l>{\raggedright\arraybackslash}p{26mm}>{\raggedright\arraybackslash}p{40mm}@{}}
+    \toprule
+    & Expected & Found \\
+    \midrule
+    H1 & Learned detectors beat rules & \textbf{Yes.} Rules leak 57--87\% of the PII. \\
+    H2 & BERT and GLiNER comparable & \textbf{No} (in A): GLiNER leads in F2 on 2 of 3 datasets. \\
+    H3 & Learned detectors, GLiNER most, resist noise & \textbf{Partly.} In F2, GLiNER beats BERT on typos, spaces and mixed noise; rules break on number formats. \\
+    H4 & Noisy copies recover the loss & \textbf{Yes:} 2/3 in domain, and better on other data, clean included. \\
+    \bottomrule
+  \end{tabular}
+  \caption{The hypotheses of the introduction against the results.}
+  \label{tab:hypotheses}
+\end{table}
+
+Table~\ref{tab:hypotheses} sums up the four hypotheses; below, we discuss the reasons for these results.
+
+\paragraph{Why spaces and typos.}
+A word glued to its neighbour or split in two changes the tokens a model sees, which plausibly
+moves the predicted edges, and strict matching counts a miss even when the value is found in part. The edits do
+not need to touch the value: on Nemotron-PII and Gretel only 2--4\% of the space edits fall inside
+a PII value, yet BERT loses about 0.07 F2 there. GLiNER may lose less because it scores whole
+spans rather than tagging token by token, and lose more when capitals, a cue it seems to rely on,
+disappear.
+
+\begin{figure}[t]
+  \centering
+  \input{tables/boundaries}
+  \caption{What the original BERT and the fine-tuned versions (mean of three seeds) do to the
+  gold addresses and the e-mails with a dot before the \texttt{@} (clean test sets).
+  \textit{Shorter}: one detection inside the value; \textit{split}: two or more.}
+  \label{fig:edges}
+\end{figure}
+
+\paragraph{Span conventions and forgetting.}
+\label{sec:conventions}
+On Gretel, both fine-tuned versions fall below the original BERT mostly through addresses (Table~\ref{tab:perlabel}; 2,322 of 8,384 gold values), whose F2 falls from 0.80
+to 0.13. The ai4privacy dataset marks only the building number and the
+street as an address (in ``12 Oak Street, Springfield, IL 62704'', only ``12 Oak Street''); city,
+zip code and flat number are other labels, which our mapping leaves out of \lbl{ADDRESS}, so
+fine-tuning teaches them as O. Figure~\ref{fig:edges}
+shows what the fine-tuned models learned from it. On ai4privacy they match 95--96\% of the addresses
+exactly; on Gretel, which marks whole addresses, 14--15\%: about half of their detections are
+shorter, a quarter are split, and 9\% are missed. The original BERT shows the opposite: it matches
+84\% of Gretel's addresses exactly but detects 27\% of ai4privacy's longer. E-mails behave the same way: no
+ai4privacy e-mail has a dot before the \texttt{@} (0 of the 13,282 training e-mails), and version (a) matches only 53\%
+of such e-mails exactly on Nemotron-PII and Gretel, against 88--95\% for the original BERT.
+Noise-aware training does not fix conventions, but it lowers some of their cost: version (b)
+matches 78\% of the dotted e-mails exactly on Nemotron-PII, against 53\% for (a), and its e-mail
+F2 there is 0.82 against 0.63.
+
+The drop is not only a matter of edges: card numbers fall too (0.71 to 0.36 and 0.43 on Gretel).
+Without names and addresses, when every date counts (B-dates, Table~\ref{tab:other}), both
+versions are still far below the original BERT on Gretel (0.475 and 0.500 against 0.744). Part of the gap is thus what the original BERT learned from its wider training data,
+which includes Gretel documents from the same generator, and which fine-tuning on ai4privacy
+alone overwrites. This is consistent with catastrophic forgetting
+\citep{mccloskey1989catastrophic, kirkpatrick2017overcoming}, which we did not test (replaying
+part of the original data would).
+
+\begin{figure}[t]
+  \centering
+  \input{tables/representations}
+  \caption{How close a value the noise edited stays to its clean form inside each model: cosine
+  $c$ of their hidden states, shown as $(c-c_0)/(1-c_0)$, where $c_0$ is the cosine of two different
+  values of the same label. Rows: noise kind; bands: range of the three seeds.}
+  \label{fig:layers}
+\end{figure}
+
 \paragraph{Noise as a regulariser.}
 Out of domain, version (b) is better even on clean text. The dev losses suggest why: during
 training, the loss of version (a) on the noisy dev set rises from 0.095 to 0.134 while its clean
 dev loss falls, in all three seeds; it fits the clean spelling of its training data more and more.
-Version (b) improves on both dev sets. The noisy copies seem to keep the model from relying on
-surface details of one dataset, as data augmentation does elsewhere.
+Version (b) improves on both dev sets. Inside the models, we compare, at each layer, the mean
+hidden state of each edited gold value with that of the same value in clean text
+(Figure~\ref{fig:layers}; 2,000 examples per test set). All start from the same point and diverge in the
+last two layers: there (a) moves an
+edited value away from its clean form, most on Nemotron-PII, where a number with changed
+separators ends further from it than another value of the same label is (normalised cosine $-0.43$); (b) keeps it
+close (0.44), and the original BERT lies in between. Values the noise did not touch stay close in
+all models (0.91--0.96, mixed noise). In (b), the top layers keep a mistyped value near its clean form.
 
 \paragraph{Cost on the device.}
-On a laptop CPU (8 cores), Presidio takes a few milliseconds per text and BERT 11--68\,ms, with
-0.7--0.8\,GB of memory; GLiNER takes 0.16--1.1\,s and 3.1\,GB. All three mask at most 1.6\% of
-the characters outside any gold value. GLiNER is the most accurate and the most robust to typos
-and spaces, but more than ten times slower than BERT; a noise-aware BERT trained on data with the right span
-conventions is the cheaper choice when latency matters.
+On a laptop CPU (8 cores), Presidio takes a few milliseconds per text, BERT 11--68\,ms
+(0.7--0.8\,GB of memory) and GLiNER 0.16--1.1\,s (3.1\,GB); all three mask at most 1.6\% of the
+characters outside any gold value. GLiNER has the highest F2 on two of the three datasets and loses less than BERT to
+typos and spaces, but is over ten times slower than BERT. A noise-aware BERT trained with the span
+conventions of the target data may be a cheaper alternative to GLiNER; we did not test one, and ours leak more than the
+original BERT out of domain (Table~\ref{tab:origclean}).

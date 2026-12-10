@@ -173,7 +173,8 @@
 @misc{presidio,
   author    = {{Microsoft}},
   title     = {Presidio: Data Protection and De-identification {SDK}},
-  note      = {Python package presidio-analyzer; used as our regex baseline (rule-based recognizers only)},
+  year      = {2026},
+  note      = {Python package presidio-analyzer, version 2.2.366},
   url       = {https://github.com/microsoft/presidio}
 }
 
@@ -182,7 +183,7 @@
   title        = {bert-small-pii-detection},
   year         = {2026},
   howpublished = {Hugging Face model},
-  note         = {BERT-small fine-tuned for PII token classification (25 classes, Presidio label names); used as our BERT model},
+  note         = {BERT-small fine-tuned for PII token classification (25 classes, Presidio label names)},
   url          = {https://huggingface.co/gravitee-io/bert-small-pii-detection}
 }
 
@@ -191,7 +192,7 @@
   title        = {gliner\_multi\_pii-v1},
   year         = {2024},
   howpublished = {Hugging Face model},
-  note         = {GLiNER model fine-tuned for PII detection; used as our GLiNER model},
+  note         = {GLiNER model fine-tuned for PII detection},
   url          = {https://huggingface.co/urchade/gliner_multi_pii-v1}
 }
 
@@ -308,7 +309,7 @@
 % ---------------------------------------------------------------
 
 @inproceedings{carlini2021extracting,
-  author    = {Carlini, Nicholas and others},
+  author    = {Carlini, Nicholas and Tram{\`e}r, Florian and Wallace, Eric and Jagielski, Matthew and Herbert-Voss, Ariel and Lee, Katherine and Roberts, Adam and Brown, Tom and Song, Dawn and Erlingsson, {\'U}lfar and Oprea, Alina and Raffel, Colin},
   title     = {Extracting Training Data from Large Language Models},
   booktitle = {30th USENIX Security Symposium},
   year      = {2021},
@@ -375,7 +376,9 @@
   title     = {Automated systems for the de-identification of longitudinal clinical narratives: Overview of 2014 i2b2/{UTHealth} shared task Track 1},
   journal   = {Journal of Biomedical Informatics},
   volume    = {58},
-  year      = {2015}
+  pages     = {S11--S19},
+  year      = {2015},
+  doi       = {10.1016/j.jbi.2015.06.007}
 }
 
 @inproceedings{mireshghallah2024trust,
@@ -430,7 +433,7 @@
 % ---------------------------------------------------------------
 
 @misc{uppala2026opf,
-  author       = {Uppala, R.},
+  author       = {Uppala, Rohith},
   title        = {{OpenAI} Privacy Filter: A Cross-Lingual, Cross-Domain {PII} Evaluation Across 32 Benchmarks},
   year         = {2026},
   note         = {arXiv:2608.02616},
@@ -438,7 +441,7 @@
 }
 
 @misc{zafar2026mindthegap,
-  author       = {Zafar, A. and Nowaczyk, S.},
+  author       = {Zafar, Adeel and Nowaczyk, Slawomir},
   title        = {Mind the Gap: Robustness Risks in {PII} Detection Systems},
   year         = {2026},
   note         = {arXiv:2609.03464},
@@ -491,7 +494,7 @@
 
 @inproceedings{mayhew2019ner,
   author       = {Mayhew, Stephen and Tsygankova, Tatiana and Roth, Dan},
-  title        = {ner and pos when nothing is capitalized},
+  title        = {{ner and pos when nothing is capitalized}},
   booktitle    = {Proceedings of the 2019 Conference on Empirical Methods in Natural Language Processing and the 9th International Joint Conference on Natural Language Processing (EMNLP-IJCNLP)},
   year         = {2019}
 }
@@ -551,4 +554,29 @@
   number       = {2},
   pages        = {65--70},
   year         = {1979}
+}
+
+@incollection{mccloskey1989catastrophic,
+  author       = {McCloskey, Michael and Cohen, Neal J.},
+  title        = {Catastrophic Interference in Connectionist Networks: The Sequential Learning Problem},
+  booktitle    = {Psychology of Learning and Motivation},
+  volume       = {24},
+  pages        = {109--165},
+  publisher    = {Academic Press},
+  year         = {1989},
+  doi          = {10.1016/S0079-7421(08)60536-8}
+}
+
+@article{kirkpatrick2017overcoming,
+  author       = {Kirkpatrick, James and Pascanu, Razvan and Rabinowitz, Neil and Veness, Joel and
+                  Desjardins, Guillaume and Rusu, Andrei A. and Milan, Kieran and Quan, John and
+                  Ramalho, Tiago and Grabska-Barwinska, Agnieszka and Hassabis, Demis and
+                  Clopath, Claudia and Kumaran, Dharshan and Hadsell, Raia},
+  title        = {Overcoming Catastrophic Forgetting in Neural Networks},
+  journal      = {Proceedings of the National Academy of Sciences},
+  volume       = {114},
+  number       = {13},
+  pages        = {3521--3526},
+  year         = {2017},
+  doi          = {10.1073/pnas.1611835114}
 }

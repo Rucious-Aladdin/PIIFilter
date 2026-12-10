@@ -10,9 +10,12 @@ document docs/reports/results_tables/results_tables.tex inputs them:
 
 The tables hold numbers and model names only. Every other word is a macro (\\hModel,
 \\kTypo, ...) that the document defines, so the same tables serve a translated document and
-the paper:
+the paper. With --paper they go to docs/paper/tables/, in the paper's layout: the table of
+question 1 holds the off-the-shelf detectors only and that of question 3 the fine-tuned versions
+only, and two more tables set the fine-tuned versions against the original BERT (for the
+appendix):
 
-    uv run python experiments/report/results_tables.py --out docs/paper/tables
+    uv run python experiments/report/results_tables.py --paper
 """
 
 import argparse
@@ -24,6 +27,8 @@ from benchmark.names import DATASET_NAMES as DATASETS
 from benchmark.names import DETECTOR_NAMES, DETECTORS, NOISE_COPIES, NOISY_VERSIONS
 
 OUT = ROOT / "docs" / "reports" / "results_tables" / "tables"
+PAPER_OUT = ROOT / "docs" / "paper" / "tables"
+PAPER = False  # --paper: the paper's layout (see the docstring)
 MODELS = DETECTOR_NAMES | {"bert-clean": r"\mFTclean", "bert-noisy": r"\mFTnoisy"}  # fine-tuned: LaTeX macros
 KIND_MACROS = {k: "\\k" + k.capitalize() for k in NOISE_COPIES}  # \kTypo, \kSpace, ...
 NOISY = list(NOISY_VERSIONS)
@@ -93,23 +98,28 @@ def check_question_1() -> None:
                 assert all(abs(a - b) < 1e-9 for a, b in zip(values, ours)), (key, d, metric, values, ours)
 
 
-def clean_table() -> None:
-    """Table 1: every model on the clean test sets, comparison A."""
+def clean_table(name: str, models: list[str], reference: bool = False) -> None:
+    """Table 1: the given models on the clean test sets, comparison A. A rule separates the
+    fine-tuned versions. Bold: the detector established as better than both others; with
+    `reference`, no bold and the original BERT is a reference row (\\refv, not tested)."""
     lines = [r"\begin{tabular}{llrrrll}", r"\toprule",
              r"\hDataset & \hModel & P & R & F1 & F2 \hCI & \hLeak{} \hCI \\", r"\midrule"]
     for k, dataset in enumerate(DATASETS):
-        top = {m: best("A", dataset, m) for m in ("f1", "f2", "leak_rate")}
-        for j, model in enumerate(MODELS):
-            if model == "bert-clean":
+        top = {m: None if reference else best("A", dataset, m) for m in ("f1", "f2", "leak_rate")}
+        for j, model in enumerate(models):
+            if model == "bert-clean" and j > 0:
                 lines.append(r"\cmidrule(l){2-7}")
             s = {m: score("A", dataset, model, "clean", m) for m in ("precision", "recall", "f1", "f2", "leak_rate")}
             cells = [num(s["precision"][0]), num(s["recall"][0]), bold(num(s["f1"][0]), top["f1"] == model),
                      bold(num(s["f2"][0]), top["f2"] == model) + " " + ci(*s["f2"][1:]),
                      bold(f"{100 * s['leak_rate'][0]:.1f}", top["leak_rate"] == model) + " " + ci(*s["leak_rate"][1:], 100, 1)]
-            lines.append(f"{DATASETS[dataset] if j == 0 else ''} & {MODELS[model]} & " + " & ".join(cells) + r" \\")
+            label = MODELS[model]
+            if reference and model == "bert":
+                cells, label = [rf"\refv{{{c}}}" for c in cells], r"\mOriginal"
+            lines.append(f"{DATASETS[dataset] if j == 0 else ''} & {label} & " + " & ".join(cells) + r" \\")
         if k < len(DATASETS) - 1:
             lines.append(r"\midrule")
-    write("clean_A", lines + [r"\bottomrule", r"\end{tabular}"])
+    write(name, lines + [r"\bottomrule", r"\end{tabular}"])
 
 
 def other_comparisons_table() -> None:
@@ -142,6 +152,8 @@ def change_table(name: str, comparison: str, metric: str, scale: float, digits: 
                 cells.append(ns(signed(t["difference"], scale, digits), not established(t)))
             lines.append(f"{DATASETS[dataset] if j == 0 else ''} & {MODELS[model]} & " + " & ".join(cells) + r" \\")
         if gap:
+            if PAPER:  # the paper sets the gap apart from the detectors' changes
+                lines.append(rf"\cmidrule(l){{2-{3 + len(NOISE_COPIES)}}}")
             cells = []
             for version in NOISY:
                 value, low, high = q23["scores"][f"{comparison}/{dataset}"]["change_gap"][version][metric]
@@ -152,13 +164,14 @@ def change_table(name: str, comparison: str, metric: str, scale: float, digits: 
     write(name, lines + [r"\bottomrule", r"\end{tabular}"])
 
 
-def fine_tuned_table(name: str, comparison: str) -> None:
-    """Question 3: F2 of both fine-tuned versions on every test set, and their difference."""
+def fine_tuned_table(name: str, comparison: str, original: bool = True) -> None:
+    """Question 3: F2 of both fine-tuned versions on every test set, and their difference; with
+    `original`, the original BERT above them as a reference row (\\refv, not tested)."""
     versions = ["clean"] + NOISY
     lines = [r"\begin{tabular}{ll" + "r" * len(versions) + "}", r"\toprule",
              r"\hDataset & \hModel & \hClean & " + " & ".join(KIND_MACROS.values()) + r" \\", r"\midrule"]
     for k, dataset in enumerate(DATASETS):
-        for j, model in enumerate(["bert", "bert-clean", "bert-noisy"]):
+        for j, model in enumerate((["bert"] if original else []) + ["bert-clean", "bert-noisy"]):
             cells = [num(score(comparison, dataset, model, v, "f2")[0]) for v in versions]
             if model == "bert":
                 cells = [rf"\refv{{{c}}}" for c in cells]
@@ -199,17 +212,27 @@ def won_back_table() -> None:
 
 
 def main() -> None:
-    global OUT
+    global OUT, PAPER
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--out", type=Path, default=OUT, help=f"folder of the tables (default: {OUT.relative_to(ROOT)})")
-    OUT = parser.parse_args().out
+    parser.add_argument("--out", type=Path, help=f"folder of the tables (default: {OUT.relative_to(ROOT)}, "
+                        f"or {PAPER_OUT.relative_to(ROOT)} with --paper)")
+    parser.add_argument("--paper", action="store_true", help="the paper's layout (see above)")
+    args = parser.parse_args()
+    PAPER = args.paper
+    OUT = args.out or (PAPER_OUT if PAPER else OUT)
     check_question_1()
-    clean_table()
+    if PAPER:
+        clean_table("clean_A", list(DETECTORS))
+        clean_table("clean_A_bert", ["bert", "bert-clean", "bert-noisy"], reference=True)
+    else:
+        clean_table("clean_A", list(MODELS))
     other_comparisons_table()
     change_table("q2_f2", "A", "f2", 1, 3, gap=True)
     change_table("q2_leak", "A", "leak_rate", 100, 1, gap=False)
     change_table("q2_f2_dates", "A-dates", "f2", 1, 3, gap=False)
-    fine_tuned_table("q3_f2", "A")
+    fine_tuned_table("q3_f2", "A", original=not PAPER)
+    if PAPER:
+        fine_tuned_table("q3_f2_original", "A")
     fine_tuned_table("q3_f2_dates", "A-dates")
     won_back_table()
 
