@@ -11,6 +11,9 @@ done, then compresses it to <version>.jsonl.gz once every example is done. After
 interruption, run the same command again: examples already in the file are skipped. Then
 score everything with experiments/analyze/score.py.
 
+--test-dir reads the test sets from another folder, such as the noisy copies at other rates
+of experiments/analyze/noise_rate.py; their predictions must then go elsewhere (--out).
+
 --dates (comparison C) reads the <version>_dates test sets, where every date is gold under
 DATE. Presidio and BERT then call their date class DATE, and GLiNER is asked for "date"
 instead of "date of birth".
@@ -88,18 +91,22 @@ def main() -> None:
     parser.add_argument("--dates", action="store_true", help="comparison C: every date is gold, under DATE")
     parser.add_argument("--threshold", type=float, help="GLiNER only: another cut-off, for the threshold analysis (needs --out)")
     parser.add_argument("--out", type=Path, default=PRED_DIR, help="where predictions go (default: results/predictions)")
+    parser.add_argument("--test-dir", type=Path, default=TEST_DIR,
+                        help="folder of the test sets (default: data/test); another one needs --out")
     args = parser.parse_args()
     name = args.name or args.detector
     if args.model and not args.name:
         parser.error("--model needs --name, so the results do not mix with the original model's")
     if args.threshold is not None and (args.detector != "gliner" or args.out == PRED_DIR):
         parser.error("--threshold is for GLiNER only and needs --out, so the benchmark predictions are kept")
+    if args.test_dir.resolve() != TEST_DIR.resolve() and args.out == PRED_DIR:
+        parser.error("--test-dir needs --out, so the benchmark predictions are kept")
     versions = [f"{v}_dates" for v in args.versions] if args.dates else args.versions
 
     detector = make_detector(args.detector, args.model, args.device, args.dates, args.threshold)
     for dataset in args.datasets:
         for test_version in versions:
-            test_path = TEST_DIR / f"{dataset}_{test_version}.jsonl"
+            test_path = args.test_dir / f"{dataset}_{test_version}.jsonl"
             if not test_path.exists():
                 raise SystemExit(f"{test_path} is missing; run experiments/prepare/prepare_data.py first")
             out = predictions_path(name, dataset, test_version, args.out)  # <version>.jsonl.gz

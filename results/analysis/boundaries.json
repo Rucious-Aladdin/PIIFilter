@@ -1,0 +1,730 @@
+{
+ "ai4privacy": {
+  "ADDRESS": {
+   "bert": {
+    "gold": 1533,
+    "share": {
+     "exact": 0.5714285714285714,
+     "shorter": 0.04435746901500326,
+     "split": 0.016307893020221786,
+     "longer": 0.273972602739726,
+     "other label": 0.012393998695368558,
+     "missed": 0.08153946510110893
+    },
+    "runs": {
+     "bert": {
+      "longer": 420,
+      "exact": 876,
+      "shorter": 68,
+      "missed": 125,
+      "other label": 19,
+      "split": 25
+     }
+    }
+   },
+   "bert-clean": {
+    "gold": 1533,
+    "share": {
+     "exact": 0.9573820395738204,
+     "shorter": 0.004131332898456186,
+     "split": 0.002609262883235486,
+     "longer": 0.01609045444661883,
+     "other label": 0.0,
+     "missed": 0.0197869101978691
+    },
+    "runs": {
+     "bert-clean-s0": {
+      "exact": 1471,
+      "longer": 21,
+      "missed": 29,
+      "split": 3,
+      "shorter": 9
+     },
+     "bert-clean-s1": {
+      "exact": 1463,
+      "longer": 26,
+      "split": 5,
+      "shorter": 6,
+      "missed": 33
+     },
+     "bert-clean-s2": {
+      "exact": 1469,
+      "longer": 27,
+      "missed": 29,
+      "split": 4,
+      "shorter": 4
+     }
+    }
+   },
+   "bert-noisy": {
+    "gold": 1533,
+    "share": {
+     "exact": 0.9536855838225701,
+     "shorter": 0.006958034355294629,
+     "split": 0.0021743857360295715,
+     "longer": 0.016525331593824744,
+     "other label": 0.0,
+     "missed": 0.02065666449228093
+    },
+    "runs": {
+     "bert-noisy-s0": {
+      "exact": 1461,
+      "longer": 25,
+      "split": 4,
+      "missed": 35,
+      "shorter": 8
+     },
+     "bert-noisy-s1": {
+      "exact": 1461,
+      "longer": 29,
+      "shorter": 8,
+      "missed": 31,
+      "split": 4
+     },
+     "bert-noisy-s2": {
+      "exact": 1464,
+      "longer": 22,
+      "split": 2,
+      "missed": 29,
+      "shorter": 16
+     }
+    }
+   }
+  },
+  "EMAIL": {
+   "bert": {
+    "gold": 1185,
+    "share": {
+     "exact": 0.9873417721518988,
+     "shorter": 0.0033755274261603376,
+     "split": 0.0,
+     "longer": 0.009282700421940928,
+     "other label": 0.0,
+     "missed": 0.0
+    },
+    "runs": {
+     "bert": {
+      "exact": 1170,
+      "shorter": 4,
+      "longer": 11
+     }
+    }
+   },
+   "bert-clean": {
+    "gold": 1185,
+    "share": {
+     "exact": 0.99915611814346,
+     "shorter": 0.0,
+     "split": 0.0,
+     "longer": 0.0008438818565400844,
+     "other label": 0.0,
+     "missed": 0.0
+    },
+    "runs": {
+     "bert-clean-s0": {
+      "exact": 1184,
+      "longer": 1
+     },
+     "bert-clean-s1": {
+      "exact": 1184,
+      "longer": 1
+     },
+     "bert-clean-s2": {
+      "exact": 1184,
+      "longer": 1
+     }
+    }
+   },
+   "bert-noisy": {
+    "gold": 1185,
+    "share": {
+     "exact": 0.99943741209564,
+     "shorter": 0.00028129395218002813,
+     "split": 0.0,
+     "longer": 0.00028129395218002813,
+     "other label": 0.0,
+     "missed": 0.0
+    },
+    "runs": {
+     "bert-noisy-s0": {
+      "exact": 1185
+     },
+     "bert-noisy-s1": {
+      "exact": 1183,
+      "longer": 1,
+      "shorter": 1
+     },
+     "bert-noisy-s2": {
+      "exact": 1185
+     }
+    }
+   }
+  }
+ },
+ "nemotron": {
+  "ADDRESS": {
+   "bert": {
+    "gold": 324,
+    "share": {
+     "exact": 0.6327160493827161,
+     "shorter": 0.05246913580246913,
+     "split": 0.043209876543209874,
+     "longer": 0.24691358024691357,
+     "other label": 0.0,
+     "missed": 0.024691358024691357
+    },
+    "runs": {
+     "bert": {
+      "exact": 205,
+      "longer": 80,
+      "split": 14,
+      "missed": 8,
+      "shorter": 17
+     }
+    }
+   },
+   "bert-clean": {
+    "gold": 324,
+    "share": {
+     "exact": 0.7016460905349794,
+     "shorter": 0.1419753086419753,
+     "split": 0.10802469135802469,
+     "longer": 0.0020576131687242796,
+     "other label": 0.015432098765432098,
+     "missed": 0.030864197530864196
+    },
+    "runs": {
+     "bert-clean-s0": {
+      "shorter": 58,
+      "missed": 10,
+      "exact": 217,
+      "split": 33,
+      "other label": 6
+     },
+     "bert-clean-s1": {
+      "shorter": 42,
+      "missed": 10,
+      "exact": 226,
+      "split": 39,
+      "longer": 1,
+      "other label": 6
+     },
+     "bert-clean-s2": {
+      "exact": 239,
+      "missed": 10,
+      "shorter": 38,
+      "split": 33,
+      "longer": 1,
+      "other label": 3
+     }
+    }
+   },
+   "bert-noisy": {
+    "gold": 324,
+    "share": {
+     "exact": 0.75,
+     "shorter": 0.08847736625514403,
+     "split": 0.10390946502057613,
+     "longer": 0.007201646090534979,
+     "other label": 0.01748971193415638,
+     "missed": 0.03292181069958847
+    },
+    "runs": {
+     "bert-noisy-s0": {
+      "exact": 242,
+      "shorter": 29,
+      "missed": 10,
+      "split": 35,
+      "longer": 3,
+      "other label": 5
+     },
+     "bert-noisy-s1": {
+      "exact": 248,
+      "split": 30,
+      "shorter": 27,
+      "missed": 10,
+      "longer": 2,
+      "other label": 7
+     },
+     "bert-noisy-s2": {
+      "exact": 239,
+      "split": 36,
+      "missed": 12,
+      "shorter": 30,
+      "longer": 2,
+      "other label": 5
+     }
+    }
+   }
+  },
+  "EMAIL": {
+   "bert": {
+    "gold": 1091,
+    "share": {
+     "exact": 0.9541704857928506,
+     "shorter": 0.026581118240146653,
+     "split": 0.00458295142071494,
+     "longer": 0.002749770852428964,
+     "other label": 0.0018331805682859762,
+     "missed": 0.01008249312557287
+    },
+    "runs": {
+     "bert": {
+      "exact": 1041,
+      "missed": 11,
+      "longer": 3,
+      "shorter": 29,
+      "split": 5,
+      "other label": 2
+     }
+    }
+   },
+   "bert-clean": {
+    "gold": 1091,
+    "share": {
+     "exact": 0.6504735716468072,
+     "shorter": 0.1967613809960281,
+     "split": 0.1051023525817293,
+     "longer": 0.0012221203788573174,
+     "other label": 0.025664527956003668,
+     "missed": 0.020776046440574396
+    },
+    "runs": {
+     "bert-clean-s0": {
+      "split": 110,
+      "exact": 696,
+      "shorter": 231,
+      "missed": 25,
+      "longer": 1,
+      "other label": 28
+     },
+     "bert-clean-s1": {
+      "split": 143,
+      "exact": 684,
+      "shorter": 199,
+      "missed": 24,
+      "longer": 1,
+      "other label": 40
+     },
+     "bert-clean-s2": {
+      "split": 91,
+      "exact": 749,
+      "shorter": 214,
+      "missed": 19,
+      "longer": 2,
+      "other label": 16
+     }
+    }
+   },
+   "bert-noisy": {
+    "gold": 1091,
+    "share": {
+     "exact": 0.8316529178124045,
+     "shorter": 0.09624197983501374,
+     "split": 0.05468988695386496,
+     "longer": 0.002749770852428964,
+     "other label": 0.003971891231286282,
+     "missed": 0.010693553315001528
+    },
+    "runs": {
+     "bert-noisy-s0": {
+      "exact": 913,
+      "split": 65,
+      "shorter": 89,
+      "missed": 15,
+      "longer": 2,
+      "other label": 7
+     },
+     "bert-noisy-s1": {
+      "exact": 906,
+      "split": 50,
+      "shorter": 120,
+      "missed": 9,
+      "longer": 3,
+      "other label": 3
+     },
+     "bert-noisy-s2": {
+      "exact": 903,
+      "split": 64,
+      "missed": 11,
+      "shorter": 106,
+      "longer": 4,
+      "other label": 3
+     }
+    }
+   }
+  },
+  "EMAIL with a dot": {
+   "bert": {
+    "gold": 479,
+    "share": {
+     "exact": 0.9498956158663883,
+     "shorter": 0.03549060542797495,
+     "split": 0.006263048016701462,
+     "longer": 0.0020876826722338203,
+     "other label": 0.0041753653444676405,
+     "missed": 0.0020876826722338203
+    },
+    "runs": {
+     "bert": {
+      "exact": 455,
+      "shorter": 17,
+      "longer": 1,
+      "split": 3,
+      "other label": 2,
+      "missed": 1
+     }
+    }
+   },
+   "bert-clean": {
+    "gold": 479,
+    "share": {
+     "exact": 0.5288796102992346,
+     "shorter": 0.24147529575504526,
+     "split": 0.17258176757132915,
+     "longer": 0.0,
+     "other label": 0.03827418232428671,
+     "missed": 0.018789144050104383
+    },
+    "runs": {
+     "bert-clean-s0": {
+      "split": 81,
+      "exact": 245,
+      "shorter": 125,
+      "other label": 21,
+      "missed": 7
+     },
+     "bert-clean-s1": {
+      "split": 102,
+      "exact": 235,
+      "shorter": 106,
+      "other label": 24,
+      "missed": 12
+     },
+     "bert-clean-s2": {
+      "split": 65,
+      "exact": 280,
+      "shorter": 116,
+      "other label": 10,
+      "missed": 8
+     }
+    }
+   },
+   "bert-noisy": {
+    "gold": 479,
+    "share": {
+     "exact": 0.7814892136395267,
+     "shorter": 0.1336116910229645,
+     "split": 0.07376478775226165,
+     "longer": 0.0013917884481558802,
+     "other label": 0.006958942240779402,
+     "missed": 0.0027835768963117603
+    },
+    "runs": {
+     "bert-noisy-s0": {
+      "exact": 374,
+      "split": 41,
+      "shorter": 56,
+      "missed": 4,
+      "other label": 4
+     },
+     "bert-noisy-s1": {
+      "exact": 375,
+      "split": 25,
+      "shorter": 75,
+      "other label": 3,
+      "longer": 1
+     },
+     "bert-noisy-s2": {
+      "exact": 374,
+      "split": 40,
+      "shorter": 61,
+      "other label": 3,
+      "longer": 1
+     }
+    }
+   }
+  }
+ },
+ "gretel": {
+  "ADDRESS": {
+   "bert": {
+    "gold": 2322,
+    "share": {
+     "exact": 0.842807924203273,
+     "shorter": 0.022825150732127476,
+     "split": 0.013350559862187769,
+     "longer": 0.07795004306632214,
+     "other label": 0.007751937984496124,
+     "missed": 0.03531438415159346
+    },
+    "runs": {
+     "bert": {
+      "split": 31,
+      "exact": 1957,
+      "longer": 181,
+      "missed": 82,
+      "shorter": 53,
+      "other label": 18
+     }
+    }
+   },
+   "bert-clean": {
+    "gold": 2322,
+    "share": {
+     "exact": 0.14814814814814814,
+     "shorter": 0.5252655756531726,
+     "split": 0.2248062015503876,
+     "longer": 0.007895492391616424,
+     "other label": 0.007751937984496124,
+     "missed": 0.08613264427217915
+    },
+    "runs": {
+     "bert-clean-s0": {
+      "missed": 220,
+      "exact": 322,
+      "shorter": 1272,
+      "split": 474,
+      "longer": 13,
+      "other label": 21
+     },
+     "bert-clean-s1": {
+      "missed": 205,
+      "exact": 336,
+      "split": 454,
+      "shorter": 1289,
+      "longer": 17,
+      "other label": 21
+     },
+     "bert-clean-s2": {
+      "shorter": 1098,
+      "exact": 374,
+      "split": 638,
+      "missed": 175,
+      "longer": 25,
+      "other label": 12
+     }
+    }
+   },
+   "bert-noisy": {
+    "gold": 2322,
+    "share": {
+     "exact": 0.14484639678438127,
+     "shorter": 0.5034453057708871,
+     "split": 0.24289405684754523,
+     "longer": 0.00918748205569911,
+     "other label": 0.008326155612977318,
+     "missed": 0.0913006029285099
+    },
+    "runs": {
+     "bert-noisy-s0": {
+      "missed": 207,
+      "exact": 348,
+      "split": 539,
+      "shorter": 1191,
+      "longer": 22,
+      "other label": 15
+     },
+     "bert-noisy-s1": {
+      "missed": 228,
+      "exact": 344,
+      "split": 608,
+      "shorter": 1097,
+      "longer": 22,
+      "other label": 23
+     },
+     "bert-noisy-s2": {
+      "missed": 201,
+      "exact": 317,
+      "split": 545,
+      "shorter": 1219,
+      "longer": 20,
+      "other label": 20
+     }
+    }
+   }
+  },
+  "EMAIL": {
+   "bert": {
+    "gold": 837,
+    "share": {
+     "exact": 0.8602150537634409,
+     "shorter": 0.010752688172043012,
+     "split": 0.0023894862604540022,
+     "longer": 0.12186379928315412,
+     "other label": 0.0,
+     "missed": 0.0047789725209080045
+    },
+    "runs": {
+     "bert": {
+      "longer": 102,
+      "exact": 720,
+      "shorter": 9,
+      "missed": 4,
+      "split": 2
+     }
+    }
+   },
+   "bert-clean": {
+    "gold": 837,
+    "share": {
+     "exact": 0.7112704101951414,
+     "shorter": 0.1437674233373158,
+     "split": 0.07686180804460374,
+     "longer": 0.0011947431302270011,
+     "other label": 0.0031859816806053365,
+     "missed": 0.06371963361210672
+    },
+    "runs": {
+     "bert-clean-s0": {
+      "exact": 574,
+      "shorter": 124,
+      "split": 58,
+      "missed": 77,
+      "longer": 1,
+      "other label": 3
+     },
+     "bert-clean-s1": {
+      "exact": 628,
+      "shorter": 113,
+      "split": 55,
+      "missed": 39,
+      "longer": 1,
+      "other label": 1
+     },
+     "bert-clean-s2": {
+      "exact": 584,
+      "shorter": 124,
+      "split": 80,
+      "missed": 44,
+      "other label": 4,
+      "longer": 1
+     }
+    }
+   },
+   "bert-noisy": {
+    "gold": 837,
+    "share": {
+     "exact": 0.8187972919155715,
+     "shorter": 0.1135005973715651,
+     "split": 0.02986857825567503,
+     "longer": 0.0023894862604540022,
+     "other label": 0.0015929908403026682,
+     "missed": 0.0338510553564317
+    },
+    "runs": {
+     "bert-noisy-s0": {
+      "exact": 635,
+      "missed": 43,
+      "shorter": 123,
+      "split": 32,
+      "longer": 3,
+      "other label": 1
+     },
+     "bert-noisy-s1": {
+      "split": 27,
+      "exact": 720,
+      "missed": 21,
+      "shorter": 67,
+      "longer": 2
+     },
+     "bert-noisy-s2": {
+      "exact": 701,
+      "shorter": 95,
+      "missed": 21,
+      "other label": 3,
+      "split": 16,
+      "longer": 1
+     }
+    }
+   }
+  },
+  "EMAIL with a dot": {
+   "bert": {
+    "gold": 273,
+    "share": {
+     "exact": 0.8791208791208791,
+     "shorter": 0.007326007326007326,
+     "split": 0.0,
+     "longer": 0.11355311355311355,
+     "other label": 0.0,
+     "missed": 0.0
+    },
+    "runs": {
+     "bert": {
+      "longer": 31,
+      "exact": 240,
+      "shorter": 2
+     }
+    }
+   },
+   "bert-clean": {
+    "gold": 273,
+    "share": {
+     "exact": 0.5274725274725275,
+     "shorter": 0.19169719169719168,
+     "split": 0.1575091575091575,
+     "longer": 0.0,
+     "other label": 0.008547008547008548,
+     "missed": 0.11477411477411477
+    },
+    "runs": {
+     "bert-clean-s0": {
+      "exact": 126,
+      "split": 41,
+      "missed": 52,
+      "shorter": 51,
+      "other label": 3
+     },
+     "bert-clean-s1": {
+      "exact": 163,
+      "split": 36,
+      "missed": 19,
+      "shorter": 54,
+      "other label": 1
+     },
+     "bert-clean-s2": {
+      "exact": 143,
+      "split": 52,
+      "missed": 23,
+      "shorter": 52,
+      "other label": 3
+     }
+    }
+   },
+   "bert-noisy": {
+    "gold": 273,
+    "share": {
+     "exact": 0.6996336996336996,
+     "shorter": 0.2087912087912088,
+     "split": 0.06349206349206349,
+     "longer": 0.0,
+     "other label": 0.003663003663003663,
+     "missed": 0.02442002442002442
+    },
+    "runs": {
+     "bert-noisy-s0": {
+      "exact": 157,
+      "shorter": 75,
+      "missed": 16,
+      "split": 24,
+      "other label": 1
+     },
+     "bert-noisy-s1": {
+      "split": 14,
+      "exact": 218,
+      "shorter": 40,
+      "missed": 1
+     },
+     "bert-noisy-s2": {
+      "exact": 198,
+      "shorter": 56,
+      "other label": 2,
+      "missed": 3,
+      "split": 14
+     }
+    }
+   }
+  }
+ }
+}

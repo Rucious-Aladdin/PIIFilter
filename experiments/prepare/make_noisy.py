@@ -11,6 +11,10 @@ _dates version gets exactly the same text, with the spans of the clean _dates ve
 
 The amount of noise (--rate, edits per word) and the seed are fixed before any scoring.
 The seed of the test sets (1) differs from the one used for the training copies (question 3).
+Copies at another rate, for the analysis of the amount of noise, go to another folder, so the
+benchmark's test sets are never replaced:
+
+    uv run python experiments/prepare/make_noisy.py --kinds mixed --rate 0.2 --out data/analysis/noise_rate/r0.20
 Each example's meta gets a "noise" entry listing its edits (kind, position in the clean
 text, old and new string, inside a gold span or not), and next to each test set a
 .meta.json records the clean test set it comes from, the noise settings, counts and a
@@ -20,6 +24,7 @@ SHA-256 checksum, so two computers can check they made the same files.
 import argparse
 import json
 from collections import Counter
+from pathlib import Path
 
 from benchmark.data import SOURCES, TEST_DIR, Example, file_sha256, read_jsonl, write_jsonl
 from benchmark.noise import NOISE_KINDS, RATE, example_rng, noisy_copy
@@ -33,7 +38,10 @@ def main() -> None:
     parser.add_argument("--kinds", nargs="+", choices=NOISE_KINDS + ("mixed",), default=NOISE_KINDS + ("mixed",))
     parser.add_argument("--rate", type=float, default=RATE, help=f"edits per word (default: {RATE})")
     parser.add_argument("--seed", type=int, default=TEST_SEED, help=f"noise seed (default: {TEST_SEED})")
+    parser.add_argument("--out", type=Path, default=TEST_DIR, help="folder of the noisy test sets (default: data/test)")
     args = parser.parse_args()
+    if args.out.resolve() == TEST_DIR.resolve() and (args.rate, args.seed) != (RATE, TEST_SEED):
+        parser.error("another rate or seed needs --out, so the benchmark's test sets are kept")
     unknown = set(args.names) - set(SOURCES)
     if unknown:
         parser.error(f"unknown dataset(s): {', '.join(sorted(unknown))}")
@@ -64,7 +72,8 @@ def main() -> None:
 
             for source, examples in noisy.items():
                 version = f"noisy_{kind}" + ("_dates" if source == "clean_dates" else "")
-                path = TEST_DIR / f"{name}_{version}.jsonl"
+                path = args.out / f"{name}_{version}.jsonl"
+                path.parent.mkdir(parents=True, exist_ok=True)
                 write_jsonl(path, examples)
                 labels = source_meta[source]["labels"]
                 counts = Counter(s.label for ex in examples for s in ex.spans)
