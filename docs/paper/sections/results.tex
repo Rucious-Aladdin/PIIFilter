@@ -3,115 +3,136 @@
 \begin{table*}[t]
   \centering\small
   \input{tables/clean_A}
-  \caption{Every model on the clean test sets, comparison A (six labels), micro scores with strict
-  matching; leak rate in \%. Bold: established as better than both other off-the-shelf detectors
-  (P and R were not tested). The fine-tuned rows (\S\ref{sec:rq3}, mean of three seeds) are not
-  part of these tests.}
+  \caption{RQ1: the three detectors, unchanged, on the clean test sets, comparison A (six labels,
+  five on ai4privacy); micro scores with strict matching, leak rate in \%. Bold: established as better than
+  both other detectors (P and R were not tested).}
   \label{tab:clean}
 \end{table*}
 
+% Defined here, with Table 4, so that both reach the top of the next page
+\begin{figure*}[t]
+  \centering
+  \begin{minipage}[t]{0.49\textwidth}
+    \centering
+    \input{tables/q1_a_to_b}\par
+    \vspace{1mm}
+    {\footnotesize (a) From A to B: names and addresses removed.}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.49\textwidth}
+    \centering
+    \input{tables/q1_b_to_b_dates}\par
+    \vspace{1mm}
+    {\footnotesize (b) From B to B-dates: every date counts, under \lbl{DATE}.}
+  \end{minipage}
+  \caption{Micro F2 of the three detectors on clean text, in comparisons that change one thing at
+  a time: the first is outlined, the second filled and given above its bar (the outlined
+  values are in Table~\ref{tab:clean} for A and in panel (a) for B). Bold: established as better than
+  both other detectors.}
+  \label{fig:settings}
+\end{figure*}
+
 \subsection{RQ1: clean text}
 \label{sec:rq1}
-Table~\ref{tab:clean} gives the scores on clean text. \textbf{H1 holds}: rules alone leak 57--87\%
-of the PII, since they cannot find names and addresses, which are most of it. On the labels they
-do cover, they are competitive; on e-mails Presidio has the best F2 of the three (0.96--0.99).
-\textbf{H2 does not}: GLiNER has the best F2 on ai4privacy (0.867) and Nemotron-PII (0.823) and
-leaks least on ai4privacy (6.1\%). On Gretel, BERT and GLiNER cannot be told apart in F2 (0.718
-and 0.713; GLiNER is ahead in F1), and BERT leaks less (8.3\% against 19.5\%). F1 reverses none
-of these orders. Most of BERT's misses on ai4privacy are boundary errors (1,262 of its 2,420 false
-negatives overlap a gold value with the right label), which strict matching counts in full.
+Table~\ref{tab:clean} gives the scores of the three detectors on clean text. \textbf{GLiNER has the highest F2} (H2
+does not hold in A): its F2 is established as the highest on ai4privacy (0.867) and Nemotron-PII
+(0.823), and it leaks least on ai4privacy (6.1\%). On Gretel, which BERT has seen in training
+(\S\ref{sec:detectors}), BERT and GLiNER are tied in F2 (0.718 and 0.713; GLiNER is ahead in F1), and BERT leaks less (8.3\% against
+19.5\%). \textbf{Rules alone leak 57--87\% of the PII} (H1 holds), since they cannot find names
+and addresses, which are most of it. On e-mails, though, Presidio has the highest F2 of the three
+or ties it (0.96--0.99, Table~\ref{tab:perlabel}). F1 reverses none of the established orders.
 
-\paragraph{Fairer settings.}
-Figure~\ref{fig:settings} changes one thing at a time. Without names and addresses (B), the rules
-come close to BERT: they tie on Nemotron-PII and are ahead on Gretel. The lead on Gretel is an
-artefact of the date label: Presidio and BERT only have a class for any date, which we must call a
-date of birth, so every other date is a false positive (on Gretel, BERT has 137 correct dates of
+\paragraph{Fairer comparisons.}
+Figure~\ref{fig:settings} shows comparisons that change one thing at a time. Without names and addresses (B), the rules
+match BERT on Nemotron-PII and beat it on Gretel. The lead on Gretel is an
+artefact of the date label (\S\ref{sec:data}): every date other than a birth date is a false
+positive (on Gretel, BERT has 137 correct dates of
 birth and 7,365 false ones). When every date counts (B-dates), Presidio's date precision on
 Nemotron-PII rises from 0.22 to 0.96, BERT becomes clearly best on Gretel and the rules last,
 while on Nemotron-PII the rules and BERT stay tied (0.791 and 0.784). GLiNER is above the rules in
 all twelve cases. With the six labels and every date (A-dates, Table~\ref{tab:other}), GLiNER still
 leads on ai4privacy and Nemotron-PII, and BERT on Gretel (0.787 against 0.595).
 
-\begin{figure*}[t]
-  \centering
-  \input{tables/q1_a_to_b}\par
-  \vspace{1mm}
-  {\footnotesize (a) From A to B: names and addresses removed.}\par
-  \vspace{3mm}
-  \input{tables/q1_b_to_b_dates}\par
-  \vspace{1mm}
-  {\footnotesize (b) From B to B-dates: every date counts, under \lbl{DATE}.}
-  \caption{Micro F2 of the three detectors on clean text, in settings that change one thing at a
-  time: the first setting is outlined, the second filled. Bold: established as better than both
-  other detectors.}
-  \label{fig:settings}
-\end{figure*}
-
 \subsection{RQ2: noisy text}
 \label{sec:rq2}
 
-\begin{table*}[t]
-  \centering\small
-  \input{tables/q2_f2}
-  \caption{Micro F2 on the clean test set and its change on each noisy copy, comparison A.
-  \ns{Gray}: change not established. \textit{BERT $-$ GLiNER}: BERT's change minus GLiNER's
-  (negative: BERT loses more), 95\% interval only, gray when it contains 0.}
-  \label{tab:noise}
-\end{table*}
-
-Table~\ref{tab:noise} and Figure~\ref{fig:noise} give the change of F2 on each noisy copy; every
-change of 0.01 or more is established, none of the smaller ones.
+We run the same three detectors, unchanged, on the noisy copies of the test sets
+(\S\ref{sec:noise}). Figure~\ref{fig:noise} shows the change of F2 on each copy, and
+Table~\ref{tab:noise} in Appendix~\ref{app:results} gives the numbers; every change of at least 0.01,
+the minimum effect, is established.
 
 \begin{figure*}[t]
   \centering
   \input{tables/noise_bars}
-  \caption{Change of micro F2 from the clean test set on each noisy copy (comparison A). Bars go
-  down when the detector loses; faint bars are changes not established by the paired tests.}
+  \caption{RQ2: change of micro F2 of the three detectors from the clean test set to each noisy
+  copy (comparison A). Bars go down when the detector loses; faint bars: change not established by
+  the paired tests. The numbers are in Table~\ref{tab:noise}.}
   \label{fig:noise}
-\end{figure*} \textbf{Spaces cost the most, then typos}: with about one
-word in ten glued to its neighbour or split, BERT loses 0.069--0.116 F2 and GLiNER 0.014--0.076.
-\textbf{H3 holds in part.} GLiNER loses less than BERT on typo, space and mixed noise on all
-three datasets, by 0.018--0.026 F2 on the mixed copies (intervals below 0). Between rules and
-learned detectors there is no simple order. Presidio loses less than BERT to typos and spaces on
-ai4privacy and Gretel, where it finds few values to begin with, but more to number formats: on
-Nemotron-PII its F2 drops by 0.059 with number noise and 0.055 with mixed noise, against 0.000
-and 0.038 for BERT. When every date counts (A-dates, Table~\ref{tab:noisedates}), changed
-separators cost Presidio 0.241 F2 on Nemotron-PII, BERT 0.066 and GLiNER 0.035.
+\end{figure*}
+% Defined here, with Figure 3, so that both reach the top of the next page
+\begin{table*}[t]
+  \centering\small
+  \input{tables/q3_f2}
+  \caption{RQ3: micro F2 of our two fine-tuned versions of BERT (mean of three seeds), comparison
+  A. \textit{difference}: (b) clean+noisy minus (a) clean, \textbf{bold} when established, \ns{grey}
+  when not. Wherever it is established, every seed of (b) is above every seed of (a); seed standard
+  deviations are at most 0.002 on ai4privacy and 0.025 elsewhere. The original BERT is set against
+  both versions in Appendix~\ref{app:original}.}
+  \label{tab:finetune}
+\end{table*}
 
-\paragraph{Case.} Lowercase text changes nothing for BERT: its tokenizer lowercases every input,
+\textbf{For the learned detectors, spaces cost the most, then typos}, at the same nominal rate: with about one
+word in ten glued to its neighbour or split, BERT loses 0.069--0.116 F2 and GLiNER 0.014--0.076.
+GLiNER, at its cut-off of 0.35, loses less F2 than BERT on typo, space and mixed noise on all
+three datasets, by 0.018--0.026 F2 on the mixed copies (Table~\ref{tab:noise}; every 95\% interval
+below 0). Its leak rate, though, rises about as much as BERT's (Table~\ref{tab:noiseleak}; not tested): by
+2.4, 1.6 and 1.9 points on the mixed copies against 1.4, 2.1 and 1.3. Presidio loses less than BERT in absolute terms to typos and spaces on
+ai4privacy and Gretel, where it finds few values to begin with, but more to number formats: on
+Nemotron-PII, number noise costs it 0.059 F2 against 0.000 for BERT, and 0.241 against 0.066 for
+BERT and 0.035 for GLiNER when every date counts (A-dates, Table~\ref{tab:noisedates}). \textbf{H3 thus holds in part.}
+
+\paragraph{More noise.}
+We also score every model on mixed copies with 0.05, 0.2 and 0.3 edits per word, besides our
+0.1 (Figure~\ref{fig:rate}). The losses grow almost linearly, with no threshold. GLiNER loses less
+than BERT at every rate: on Gretel, where the two are comparable on clean text, its F2 is above
+BERT's by 0.021 [0.009, 0.034] at 0.1 and by 0.067 at 0.3.
+
+\paragraph{Case.} Dropped capitals change nothing for BERT: its tokenizer lowercases every input,
 so its outputs on the \textit{case} copies are identical to those on clean text, a sanity check
-of the pipeline. GLiNER uses capitals to find names: on ai4privacy lowercase text costs it 0.028
-F2 and 3.0 points of leak rate (6.1\% to 9.0\%).
+of the pipeline. GLiNER seems to rely on capitals to find names: on ai4privacy, dropping them costs it
+0.028 F2 and raises its leak rate by 3.0 points (Table~\ref{tab:noiseleak}).
 
 \subsection{RQ3: noise-aware fine-tuning}
 \label{sec:rq3}
 
 \begin{table*}[t]
   \centering\small
-  \input{tables/q3_f2}
-  \caption{Micro F2 of the two fine-tuned versions (mean of three seeds), comparison A.
-  \textit{difference}: (b) clean+noisy minus (a) clean, \textbf{bold} when established, \ns{gray}
-  when not. Wherever it is established, every seed of (b) is above every seed of (a); seed standard
-  deviations are at most 0.002 on ai4privacy and 0.025 elsewhere. \refv{BERT (original)}: for
-  reference, not tested (other training data).}
-  \label{tab:finetune}
-\end{table*}
-
-\begin{table*}[t]
-  \centering\small
   \input{tables/q3_summary}
-  \caption{RQ3 in short (comparison A, F2 unless stated), with 95\% intervals. Loss: (a) on clean
-  minus (a) on mixed. Won back: (b) minus (a) on mixed, and its share of the loss. Cost: (a) minus
-  (b) on clean (negative: no cost). Leak: (a) $\to$ (b) on mixed. \ns{Gray}: not established.}
+  \caption{RQ3 in short, for the two fine-tuned versions (comparison A, F2 unless stated), with
+  95\% intervals. Loss: (a) on clean
+  minus (a) on mixed. Recovered: (b) minus (a) on mixed, and its share of the loss (above 100\% when (b) is also better on clean text). Cost: (a) minus
+  (b) on clean (negative: no cost). Leak: (a) $\to$ (b) on mixed. \ns{Grey}: not established; no intervals for the leak.}
   \label{tab:wonback}
 \end{table*}
 
-Tables~\ref{tab:finetune} and~\ref{tab:wonback} compare the two versions. \textbf{In its own
-domain, H4 holds}: on ai4privacy, version (a) loses 0.071 F2 on the mixed copy, and version (b)
-wins back 0.047 [0.044, 0.050] of it, two thirds (70\% for typos, 67\% for spaces). Its cost on
-clean text, 0.003, is detectable but below the 0.01 that counts. Version (b) still loses on noisy
-text, only less (0.021 instead of 0.071 on mixed). \textbf{Out of domain, (b) is better on every
+For RQ3, we compare the two fine-tuned versions of \S\ref{sec:finetune}
+(Tables~\ref{tab:finetune} and~\ref{tab:wonback}). \textbf{In domain, H4 holds}: on ai4privacy, version (a) loses 0.071 F2 on the mixed copy, and version (b)
+recovers 0.047 [0.044, 0.050] of it, two thirds. Its cost on
+clean text, 0.003, has an interval that excludes 0 but is below the minimum effect. Version (b) still loses on noisy
+text, only less (0.021 instead of 0.071 on mixed): on all three datasets its own drop from clean to
+mixed is about 70\% smaller than (a)'s. At 0.2 and 0.3 edits per word (Figure~\ref{fig:rate}), (b),
+trained at 0.1 only, still loses a third to a half of what (a) loses (on ai4privacy at 0.3, 0.076
+against 0.207): it did not overfit to the rate of 0.1. \textbf{Out of domain, (b) is better on every
 test set, clean text included}: $+$0.068 F2 on clean Nemotron-PII and $+$0.026 on clean Gretel,
 $+$0.126 and $+$0.060 on the mixed copies, with lower leak rates (Nemotron-PII mixed: 24.6\% to
-12.9\%). All these differences are established. Yet both versions stay well below the original
-BERT on Gretel, which \S\ref{sec:conventions} explains.
+12.9\%). All these differences are established, but (b) also sees each clean record half as often, so part
+of this gain may come from fitting ai4privacy less, not from the noise. On Gretel, though, both versions stay far below
+the original BERT (0.51--0.53 against 0.72); \S\ref{sec:conventions} looks at why.
+
+\begin{figure}[t]
+  \centering
+  \input{tables/noise_rate}
+  \caption{Change of micro F2 from clean text as the mixed noise grows (comparison A; fine-tuned
+  versions: mean of three seeds). 95\% intervals are within 0.012 of each point.}
+  \label{fig:rate}
+\end{figure}
+

@@ -1,14 +1,15 @@
 \section{Introduction}
 
-People paste their own lives into chatbots: a message to a landlord with a name, an address and a
+People paste personal details into chatbots: a message to a landlord with a name, an address and a
 phone number, a complaint to a bank with a card number. Once such a prompt reaches a cloud language
 model, the user no longer controls where it is stored or who reads it
 \citep{carlini2021extracting, fortune2023samsung}. A common answer is a filter on the user's
 device (Figure~\ref{fig:pipeline}): a detector finds the PII, each value is replaced by a
 placeholder such as \texttt{<NAME\_1>}, the masked prompt goes to the model, and the values are put
 back into the answer \citep{chen2023has, protectai2023llmguard, langchain2023pii}. Whatever the
-detector misses leaves the device in clear, so the filter is only as good as its detector's recall,
-and a detector that finds half a name still leaks the other half.
+detector misses leaves the device unmasked, so the filter is only as good as its detector's recall,
+and a detector that finds half a name still leaks the other half. Rather than adding a filter, this
+paper measures the detectors inside existing ones on text with typing mistakes.
 
 \begin{figure}[t]
   \centering
@@ -19,15 +20,15 @@ and a detector that finds half a name still leaks the other half.
     \node[box] (in) {prompt};
     \node[box, right=4mm of in, fill=black!8] (det) {detector};
     \node[box, right=4mm of det] (mask) {mask};
-    \node[box, below=7mm of mask] (llm) {cloud LLM};
-    \node[box, left=4mm of llm] (unmask) {unmask};
+    \node[box, right=9mm of mask, yshift=-6.5mm] (llm) {cloud\\LLM};
+    \node[box, below=7mm of mask] (unmask) {unmask};
     \node[box, left=4mm of unmask] (out) {answer};
     \draw[arr] (in) -- (det);
     \draw[arr] (det) -- (mask);
-    \draw[arr] (mask) -- node[lab, right] {masked prompt} (llm);
-    \draw[arr] (llm) -- (unmask);
+    \draw[arr] (mask.east) -| node[lab, pos=0.25, above] {masked} (llm.north);
+    \draw[arr] (llm.south) |- (unmask.east);
     \draw[arr] (unmask) -- (out);
-    \draw[arr, dashed, black!50] (mask.south west) -- node[lab, above left=-1mm] {mapping} (unmask.north east);
+    \draw[arr, dashed, black!50] (mask) -- node[lab, left] {mapping} (unmask);
     \node[draw, dotted, black!40, rounded corners=3pt, fit=(in)(det)(mask)(out)(unmask), inner sep=3pt,
           label={[lab]above:on the user's device}] {};
   \end{tikzpicture}
@@ -36,10 +37,43 @@ and a detector that finds half a name still leaks the other half.
   \label{fig:pipeline}
 \end{figure}
 
-Prompts are also typed quickly. Named entity recognition (NER) models break on misspellings
-\citep{belinkov2018synthetic, pruthi2019combating}, on lowercase text
-\citep{mayhew2019ner, bodapati2019robustness} and on small changes to entities and their context
-\citep{lin2021rockner}, and \citet{zafar2026mindthegap} recently showed that ready-made PII
+Prompts are also typed quickly. Table~\ref{tab:toy} shows such a filter, with GLiNER as the
+detector and GPT-5.5 as the model,\footnote{\texttt{gpt-5.5} through the OpenAI API, October 2026.}
+on one request typed twice. Both times it works: no value reaches the model, the answer uses every
+placeholder, and the values are put back as the user typed them. But typed fast, the lowercase
+name gets a confidence of 0.686 instead of 0.999, not far above the default cut-off of 0.5. One prompt cannot show
+how often noise pushes a value below the cut-off; a benchmark can.
+
+\begin{table}[t]
+  \centering\footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{14mm}>{\raggedright\arraybackslash}p{60mm}@{}}
+    \toprule
+    Typed with care & Write a short message to my landlord. I'm \pii{Minji Park} from
+    \pii{41 Maple Street}, and my heater is broken. He can call me at \pii{010-2345-6789}. \\
+    \midrule
+    Typed fast & write a short message to my landlord im \pii{minji park} from \pii{41 maple stret}
+    and my heater is broken he can call me at \pii{010 2345 6789} \\
+    \addlinespace
+    Sent to the model & write a short message to my landlord im \ph{NAME\_1} from \ph{ADDRESS\_1}
+    and my heater is broken he can call me at \ph{PHONE\_1} \\
+    \addlinespace
+    Answer, unmasked & Hi, this is \pii{minji park} from \pii{41 maple stret}. My heater is broken
+    and needs repair. Please call me at \pii{010 2345 6789} when you can. Thank you. \\
+    \midrule
+    Confidence & name 0.999 $\to$ \textbf{0.686}, address 0.969 $\to$ 0.921, phone 1.000 $\to$ 0.985 \\
+    \bottomrule
+  \end{tabular}
+  \caption{The filter of Figure~\ref{fig:pipeline} on a made-up request typed with care and typed
+  fast (GLiNER at its default cut-off, 0.5; the benchmark uses 0.35). For both prompts the three
+  values are masked, the answer uses every placeholder and every value is put back, in each of
+  three runs; the first prompt gets the same answer, with its own values. Confidence: GLiNER's
+  score for each value, with care $\to$ fast.}
+  \label{tab:toy}
+\end{table}
+
+Neural models break on misspellings, lowercase text and changed entities (\S\ref{sec:related}),
+and \citet{zafar2026mindthegap} recently showed that ready-made PII
 detectors miss more PII on noisy text. That study used relaxed matching, did not test fine-tuned
 encoders, and did not try a fix. We ask three questions about detectors small enough for a laptop
 CPU:
@@ -49,21 +83,28 @@ CPU:
 \item[RQ1] On clean text, how do rules (Presidio), a fine-tuned BERT and GLiNER compare at finding
 six kinds of PII?
 \item[RQ2] How much does each lose when the same text contains typing mistakes?
-\item[RQ3] Does fine-tuning BERT on noisy copies of its training data win that loss back, and at
+\item[RQ3] Does fine-tuning BERT on noisy copies of its training data recover that loss, and at
 what cost on clean text?
 \end{description}
 
-\noindent We expected learned detectors to beat rules (H1) with no favourite between BERT and
-GLiNER (H2), learned detectors, and GLiNER most, to resist noise better than rules (H3), and
-noise-aware training to win much of the loss back (H4), as it does for other sequence labelling
+\noindent We expected learned detectors to beat rules (H1), BERT and GLiNER to perform comparably (H2),
+learned detectors to resist noise better than rules, GLiNER most (H3), and noise-aware training to recover much of the loss (H4), as it does for other sequence labelling
 tasks \citep{namysl2020nat}.
 
-Our contributions are: (1)~a benchmark of three detectors on three English datasets under strict
-matching, with a leak rate and with paired tests for every comparison, including a fairer scoring
-of dates for detectors that only know ``any date''; (2)~a noise generator whose gold spans follow
-every edit, never crossing a span edge or merging two values, and 36 noisy test sets made with it;
-(3)~a controlled noise-aware fine-tuning study with three seeds per version and out-of-domain
-evaluation; and (4)~an analysis showing that, out of domain, the span conventions of the training
-data matter more than the noise. Code, test-set generators, predictions and the six fine-tuned
-models are public.\footnote{Models: \texttt{huggingface.co/blue2959}, named
+Our contributions are:
+
+\begin{itemize}
+\setlength{\itemsep}{1pt}
+\item A benchmark of three detectors on three English datasets under strict matching, with a leak
+rate and with paired tests corrected for multiple comparisons, including a fairer scoring of dates
+for detectors that predict only a generic date class.
+\item A noise generator whose gold spans follow every edit, never crossing a span edge or merging
+two values, and 36 noisy test sets made with it.
+\item A noise-aware fine-tuning study, with three seeds per version and out-of-domain
+evaluation.
+\item An analysis showing that, out of domain, the span edges set by our label mapping cost
+more than noise at 0.1 edits per word.
+\end{itemize}
+
+\noindent Code, test-set generators, predictions and the six fine-tuned models are public.\footnote{Models: \texttt{huggingface.co/blue2959}, named
 \texttt{Llama-ai4privacy-piiguard-bert-*} as the license of their training data asks.}

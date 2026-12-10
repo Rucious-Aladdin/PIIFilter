@@ -1,16 +1,18 @@
 \begin{abstract}
-A privacy filter that masks personal information (PII) before a prompt reaches a cloud language
-model is only as good as its detector, and prompts are typed fast: with typos, missing spaces and
-lowercase names. We benchmark three detectors that run on a user's CPU, Presidio's rules, a small
-fine-tuned BERT and GLiNER, on three English PII datasets under strict span matching, reporting
-F2 and the share of PII that would leak. We then add five kinds of synthetic typing noise, about
-one edit per ten words, with gold spans that follow every edit, and fine-tune BERT on clean text
-or on clean text plus one noisy copy of each example. Every difference comes with a cluster
-bootstrap interval and a paired randomization test. On clean text GLiNER is the best detector on
-two datasets of three, and rules alone leak 57--87\% of the PII. Missing or extra spaces cost the
-most, then typos; GLiNER loses less than BERT, except on lowercase text. Noise-aware fine-tuning
-wins back two thirds of the loss in its own domain at no meaningful cost on clean text, and is
-better out of domain on clean text too. But fine-tuning on one dataset also teaches its span
-conventions: both fine-tuned versions cut addresses short and fall below the original BERT on a
-dataset that marks whole addresses.
+Filters that mask personally identifiable information (PII) before a prompt reaches a cloud language model
+already exist, and all of them rest on a detector. How well these detectors work on prompts with
+typing mistakes, such as typos, missing spaces and names without capitals, has not been measured
+under strict matching. We benchmark three detectors that run on a user's CPU (Presidio's pattern
+recognizers, a small fine-tuned BERT and GLiNER) on three synthetic English PII datasets,
+reporting F2 and the share of gold values that would leak. We then add five
+kinds of synthetic typing noise and their mix, about one edit per ten words, with gold spans that
+follow every edit, and fine-tune BERT on clean text or on clean text plus one noisy copy of each
+example. On clean text GLiNER has the highest F2 on two of the three datasets, BERT leaks least on the third,
+and the rules leak 57--87\% of the values. Missing or extra spaces cost the learned detectors the
+most, then typos; GLiNER loses less F2 than BERT to typos, spaces and mixed noise, more when
+capitals are dropped, and its leak rate rises about as much as BERT's. Noise-aware fine-tuning recovers two thirds of the loss in domain at no
+meaningful cost on clean text, and beats clean fine-tuning out of domain, possibly in part because it sees each
+clean example half as often. Both fine-tuned versions learn the span edges of their training
+labels: they predict addresses too short and fall below the off-the-shelf BERT on a dataset that marks whole
+addresses.
 \end{abstract}

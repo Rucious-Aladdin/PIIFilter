@@ -1,8 +1,13 @@
-\section{Method}
+\section{Experimental Setup}
+\label{sec:setup}
+
+RQ1 uses the detectors, data and scores of \S\ref{sec:detectors}--\ref{sec:scores}; RQ2 adds the
+noisy copies of \S\ref{sec:noise}, and RQ3 the fine-tuned versions of \S\ref{sec:finetune}.
 
 \subsection{Detectors}
-All three detectors run on a laptop CPU and are used as published, at pinned revisions.
-\textbf{Presidio} \citep{presidio} keeps only its pattern recognizers (no NLP model); it finds
+\label{sec:detectors}
+All three detectors run on a laptop CPU and are used without further training, at pinned revisions.
+For \textbf{Presidio} \citep{presidio}, we keep only the pattern recognizers (no NLP model); they find
 e-mails, phone numbers, card numbers and dates, and by design no names or addresses.
 \textbf{BERT} is Gravitee's BERT-small (28.5M parameters, uncased) fine-tuned to tag 25 PII
 classes \citep{gravitee2026bertpii}; six of them map to our labels. Its training mix includes
@@ -10,16 +15,17 @@ Gretel finance data: 95 of our 2,962 Gretel test documents are identical to a tr
 share half of their 13-grams with one, and without them BERT's F2 on Gretel is unchanged (0.718).
 \textbf{GLiNER}
 is \texttt{gliner\_multi\_pii-v1} (289M parameters) \citep{zaratiana2024glinerpii}, given our label
-names as text. Its cut-off was chosen once, before any test, on 300 sentences of the ai4privacy
-\emph{train} split: 0.35, by micro F2 (F2 moves by 0.002 between 0.25 and 0.60). Long texts
+names as text. We chose its cut-off, 0.35, once, before any test, by micro F2 on 300 sentences
+of the ai4privacy \emph{train} split (Appendix~\ref{app:cutoff}). Long texts
 are read in overlapping windows (256 tokens for BERT, 384 words for GLiNER).
 
 \subsection{Data and labels}
+\label{sec:data}
 We use three synthetic English datasets (Table~\ref{tab:data}): short chat-like sentences from
-ai4privacy \citep{ai4privacy2025open500k}, generated forms, invoices and notes from Nemotron-PII
+ai4privacy \citep{ai4privacy2025open500k}, generated forms, e-mails and notes from Nemotron-PII
 \citep{steier2025nemotronpii}, and financial documents from Gretel \citep{watson2024gretelfinance}.
-Test sets are random samples drawn with seed 0, sized so that the whole plan fits on laptop CPUs.
-Gold labels are mapped to six labels: \lbl{NAME}, \lbl{EMAIL}, \lbl{PHONE}, \lbl{ADDRESS},
+Test sets are random samples (seed 0), sized so that all experiments fit on laptop CPUs.
+We map the gold labels to six labels (Appendix~\ref{app:labels}; ai4privacy has no birth dates): \lbl{NAME}, \lbl{EMAIL}, \lbl{PHONE}, \lbl{ADDRESS},
 \lbl{DATE\_OF\_BIRTH} and \lbl{CARD\_NUMBER}. The same clean-up applies to gold spans and detector
 outputs: edges trimmed of spaces and enclosing brackets, leading titles removed from names,
 overlaps resolved, and same-label spans separated only by spaces joined.
@@ -37,41 +43,57 @@ overlaps resolved, and same-label spans separated only by spaces joined.
     \bottomrule
   \end{tabular}
   \caption{Test sets. ai4privacy's test set comes from its validation split; its train split is
-  used only for fine-tuning (\S\ref{sec:finetune}).}
+  used only for fine-tuning (\S\ref{sec:finetune}) and GLiNER's cut-off.}
   \label{tab:data}
 \end{table}
 
 \paragraph{Comparisons.}
-Presidio cannot find names or addresses, and Presidio and BERT only know ``any date'', which
-we must map to \lbl{DATE\_OF\_BIRTH}. We therefore score in settings that change one thing at a
-time: \textbf{A}, the six labels (main); \textbf{B}, without names and addresses, the labels rules
-can find; \textbf{B-dates}, B where every date in the gold counts, under \lbl{DATE}; and
-\textbf{A-dates}, the six labels with every date (A-dates and B-dates together: \textbf{C}).
+Presidio cannot find names or addresses, and Presidio and BERT only have a class for any date,
+which we must map to \lbl{DATE\_OF\_BIRTH}. We therefore score four comparisons, each changing one
+thing: \textbf{A}, the six labels (main); \textbf{B}, A without names and addresses (the labels
+rules can find); \textbf{B-dates}, B with every gold date counted under \lbl{DATE}; and
+\textbf{A-dates}, A with every gold date.
 
 \subsection{Scores and statistics}
+\label{sec:scores}
 A detection is correct only if its start, end and label equal those of a gold span (strict
-matching, as in CoNLL-2003; \citealp{tjongkimsang2003conll}). We report micro precision, recall,
-F1 and F2, which weighs recall twice: a missed value leaks, an extra mask costs little. The
-\textbf{leak rate} is the share of gold values that the detections, whatever their label, do not
-fully cover; these reach the language model in clear, at least in part.
+matching, as in CoNLL-2003; \citealp{tjongkimsang2003conll}). With $TP$ correct detections, $FP$
+other detections and $FN$ gold spans that no detection matches exactly,
+\begin{gather*}
+P = \frac{TP}{TP+FP}, \qquad R = \frac{TP}{TP+FN}, \\
+F_\beta = \frac{(1+\beta^2)\,PR}{\beta^2 P + R}.
+\end{gather*}
+A value found with one wrong edge thus counts as one $FP$ and one $FN$. We report $F_1$ and
+$F_2 = 5PR/(4P+R)$, which weighs recall twice: a missed value leaks, an extra mask costs little.
+The \textbf{leak rate} is the share of the gold values $G$ that are not fully covered by $M$, the
+characters inside any detection after the clean-up, whatever its label (one uncovered character, a
+separator included, is enough):
+\begin{equation*}
+\mathrm{Leak} = \frac{|\{g \in G : g \not\subseteq M\}|}{|G|}.
+\end{equation*}
+These values reach the language model unmasked, at least in part. All scores are micro averages:
+the counts are summed over labels and examples before dividing.
 
 Every score has a 95\% percentile interval from a paired bootstrap (10,000 draws;
-\citealp{efron1993bootstrap}) that resamples groups of linked examples, such as the two locales
+\citealp{efron1993bootstrap}) that resamples groups of linked examples, such as the US and international versions
 of a Nemotron document \citep{field2007bootstrapping}. Differences are tested with paired
-approximate randomization \citep{noreen1989computer, yeh2000more} (10,000 rounds for RQ1, 20,000
-for RQ2--3, whose families are larger) and Holm's correction within each family
-\citep{holm1979simple}. A difference is \emph{established} when the corrected $p<0.05$, its
-interval excludes 0, and it is at least 0.01.
+approximate randomization (\citealp{noreen1989computer, yeh2000more}; 10,000 rounds for RQ1, 20,000
+for RQ2--3) and Holm's correction \citep{holm1979simple} within each family of tests (per metric: 36 in
+RQ1; 216 changes from clean in RQ2; in RQ3, 84 differences between the fine-tuned versions and
+144 changes from clean). A difference is \emph{established} when the corrected $p<0.05$, its interval excludes 0, and it
+reaches the minimum effect of 0.01 (one point of leak rate).
 
 \subsection{Noisy test sets}
 \label{sec:noise}
 We generate the mistakes of fast typing, one kind per copy: \textbf{typo} (a letter added, dropped,
 swapped or replaced by a neighbouring key), \textbf{space} (a space dropped between words or added
-inside one), \textbf{case} (capitals typed in lowercase), \textbf{punct} (end-of-sentence or
+inside one), \textbf{case} (a word with capitals typed in lowercase), \textbf{punct} (end-of-sentence or
 clause punctuation dropped), \textbf{number} (separators in numbers dropped or mixed), and
-\textbf{mixed}, where each edit is of a random kind (Table~\ref{tab:noisekinds}). A copy makes
-$\max(1, \mathrm{round}(0.1 \times \text{words}))$ edits, at a rate and seed fixed before any
-scoring.
+\textbf{mixed}, where each edit is of a random kind (Table~\ref{tab:noisekinds}). Each copy has
+$\max(1, \mathrm{round}(0.1 \times \text{words}))$ edits, fewer if the text has fewer places for its
+kind; we fixed the rate and seed before any scoring. With 3 datasets, 6 kinds and 2 comparisons (A
+and A-dates), this gives 36 noisy test sets; in the mixed copies, 18\% of the edits on ai4privacy
+and 5--6\% on the longer documents fall inside a PII value.
 
 \begin{table}[t]
   \centering\footnotesize
@@ -83,33 +105,34 @@ scoring.
     clean  & I'm Minji Park, at \texttt{mj@ex.com}. Call 010-2345-6789. \\
     typo   & I'm Minji Park, at \texttt{mj@ex.com}. Clal 010-2345-6789. \\
     space  & I'm MinjiPark, at \texttt{mj@ex.com}. Call 010-2345-6789. \\
-    case   & I'm minji park, at \texttt{mj@ex.com}. Call 010-2345-6789. \\
+    case   & I'm minji Park, at \texttt{mj@ex.com}. Call 010-2345-6789. \\
     punct  & I'm Minji Park, at \texttt{mj@ex.com} Call 010-2345-6789. \\
     number & I'm Minji Park, at \texttt{mj@ex.com}. Call 010 2345-6789. \\
     \bottomrule
   \end{tabular}
-  \caption{One edit of each kind on a made-up sentence. The gold spans (name, e-mail, phone)
+  \caption{One edit of each kind on a made-up sentence (\textit{mixed} draws from these five). The gold spans (name, e-mail, phone)
   follow the edits and keep their labels; ``Minji Park'' glued into one word is still one
   \lbl{NAME}.}
   \label{tab:noisekinds}
 \end{table}
 
 The gold spans must follow the text. Every edit is either inside a gold span or outside all of
-them, never across an edge; spans move by the length changes of the edits before and inside them,
+them, never across an edge (dropping the space next to a value is an edit outside it); spans move by the length changes of the edits before and inside them,
 and keep their label (a misspelled e-mail is still an e-mail). An edit that would leave only spaces
 between two same-label values is not made, since the clean-up would merge them. As a result,
-every noisy set has exactly the same gold spans per label as its clean version. With 3 datasets,
-6 kinds and 2 label sets (A and A-dates) this gives 36 noisy test sets; in the mixed copies, 18\%
-of the edits on ai4privacy and 5--6\% on the longer documents fall inside a PII value.
+every noisy set has exactly the same gold spans per label as its clean version.
 
 \subsection{Noise-aware fine-tuning}
 \label{sec:finetune}
 Following \citet{namysl2020nat}, we fine-tune the benchmark's BERT twice on the English
-ai4privacy train split (115,533 records after 5,000 held out as a dev set): version \textbf{(a)}
+ai4privacy train split (115,533 records; 5,000 more form a dev set, kept clean and in a mixed-noise copy): version \textbf{(a)}
 on the clean records, version \textbf{(b)} on the clean records plus one mixed-noise copy of each,
-made with another seed than the test copies. Both keep BERT's 51 tags, so they are read like the
-original; our labels are taught as its classes, every date as \textsc{date\_time}. Settings and
-the number of steps are the same: 10,832 steps of 32 (three passes over the clean records),
-AdamW at $5\cdot10^{-5}$ with 6\% warm-up and linear decay, the last step kept, three seeds per
-version. The two versions differ only in the noisy copies. Both have seen ai4privacy-style
-sentences, so they are compared with each other, not with the off-the-shelf detectors.
+made with a different seed from the test copies. Both keep BERT's 51 BIO tags (25 classes), so we
+read their outputs as the original's; for training, we map our labels to its classes, every date
+to \textsc{date\_time}, and every other token, including the city or zip code that our mapping
+leaves out of \lbl{ADDRESS}, to O. Hyperparameters and number of steps are the same
+(Appendix~\ref{app:train}), so (b) sees each clean record half as often as (a); each version has
+three seeds. Each version is scored as the mean of its three seeds in each bootstrap draw and
+randomization round, and a round swaps seed $k$ of one version only with seed $k$ of the other. Both have seen ai4privacy-style
+sentences, so they are tested against each other only; the original BERT is shown for reference
+(Appendix~\ref{app:original}).

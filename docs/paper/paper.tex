@@ -1,6 +1,7 @@
 % PII Filter paper, ACL format (long paper: 8 pages of content, then unlimited references,
 % Limitations, Ethics statement and appendices). Build: see README.md in this folder.
-%   uv run python experiments/report/results_tables.py --out docs/paper/tables   # the result tables
+%   uv run python experiments/report/results_tables.py --paper   # the result tables
+%   uv run python experiments/report/paper_tables.py              # the paper's other tables and figures
 %   cd docs/paper && latexmk -pdf paper.tex
 \documentclass[11pt]{article}
 
@@ -24,11 +25,11 @@
 
 % ---------------------------------------------------------------
 % Words used by the generated tables (tables/*.tex, written by
-% experiments/report/results_tables.py; the same files serve docs/reports/results_tables/)
+% experiments/report/results_tables.py --paper; the same macros serve docs/reports/results_tables/)
 % ---------------------------------------------------------------
 \definecolor{faint}{gray}{0.55}
 \newcommand{\ns}[1]{\textcolor{faint}{#1}}            % not established
-\newcommand{\refv}[1]{\textcolor{faint}{\textit{#1}}} % reference row, not tested
+\newcommand{\refv}[1]{\textit{#1}}                     % reference row (original BERT), not tested
 \newcommand{\hDataset}{Dataset}
 \newcommand{\hModel}{Model}
 \newcommand{\hCI}{{\tiny[95\% CI]}}
@@ -38,7 +39,7 @@
 \newcommand{\hGap}{BERT $-$ GLiNER}
 \newcommand{\hDiff}{\textit{difference}}
 \newcommand{\hLossMixed}{Loss on mixed}
-\newcommand{\hWonMixed}{Won back on mixed (share)}
+\newcommand{\hWonMixed}{Recovered on mixed (share)}
 \newcommand{\hCleanCost}{Cost on clean}
 \newcommand{\hLeakMixed}{Leak on mixed (\%)}
 \newcommand{\cB}{B}
@@ -55,8 +56,10 @@
 \newcommand{\kMixed}{mixed}
 
 \newcommand{\lbl}[1]{\textsc{\MakeLowercase{#1}}} % a label: \lbl{NAME}
+\newcommand{\pii}[1]{\textcolor{red!60!black}{#1}}  % a PII value in an example
+\newcommand{\ph}[1]{\texttt{<#1>}}                    % a placeholder: \ph{NAME\_1}
 
-\title{PII Filter: What Typing Noise Costs PII Detectors,\\ and How Much Noise-Aware Fine-Tuning Wins Back}
+\title{What Typing Noise Costs PII Detectors,\\ and How Much Noise-Aware Fine-Tuning Recovers}
 
 \author{Louis Lenoble \and Sunho Cha \and Suseong Kim \\
   POSTECH, CSED490E Introduction to Natural Language Processing}
@@ -72,11 +75,15 @@
 \input{sections/discussion}
 \input{sections/conclusion}
 
+% Limitations and Ethics do not count toward the 8 pages: they start on a new page after the
+% content (pending floats are placed first)
+\clearpage
 \input{sections/limitations}
 
 \bibliography{references}
 
 \appendix
+\section*{\Large Appendix}
 \input{sections/appendix}
 
 \end{document}

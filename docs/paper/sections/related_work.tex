@@ -1,7 +1,9 @@
 \section{Background and Related Work}
+\label{sec:related}
 
 \paragraph{Finding PII.}
-PII detection is a kind of NER with privacy labels \citep{mccallister2010pii}. Rule-based systems
+PII is information that can identify a person \citep{mccallister2010pii}; finding it is a kind of
+named entity recognition (NER) with privacy labels. Rule-based systems
 match patterns and checksums and remain common in industry \citep{chiticariu2013rulebased};
 Microsoft Presidio \citep{presidio} is the usual open-source reference. Learned taggers label each
 token, from BiLSTM-CRFs \citep{lample2016ner} to fine-tuned transformers \citep{devlin2019bert};
@@ -15,18 +17,16 @@ of clinical and legal text uses the same tools under stricter rules
 Several systems mask or rewrite prompts before a remote model sees them: placeholder
 anonymisation with local re-identification \citep{chen2023has, langchain2023pii,
 protectai2023llmguard}, local models that rewrite the request \citep{li2025papillon}, and
-user-led minimisation \citep{zhou2025rescriber}. All of them rely on a detector, usually Presidio
-or a NER model. \citet{uppala2026opf} evaluates one such filter, the OpenAI Privacy Filter,
-across 32 benchmarks, domains and languages, against Presidio, XLM-R, a general-purpose GLiNER and
-GPT-4o; our three datasets are among the benchmarks. This covers much of our RQ1, on clean text;
-we use detectors trained for PII (BERT and GLiNER), strict matching for every system, F2 and a
-leak rate. None of these evaluates the detector on noisy prompts.
+user-led minimisation \citep{zhou2025rescriber}. All of them rely on a detector, usually Presidio,
+a NER model or a local language model. \citet{uppala2026opf} evaluates one such filter, the OpenAI Privacy Filter,
+on 32 benchmarks, including our three datasets, against Presidio, XLM-R, a general-purpose GLiNER and GPT-4o.
+This covers much of our RQ1, on clean text; we add detectors trained for PII, strict matching, F2
+and a leak rate. None of these evaluates the detector on noisy prompts.
 
 \paragraph{Noise and NER.}
 Character noise breaks neural models trained on clean text \citep{belinkov2018synthetic,
 pruthi2019combating}; models that rely on capitals fail on lowercase text
 \citep{mayhew2019ner, bodapati2019robustness}; small changes to entities or their context lower NER
-scores \citep{lin2021rockner}. The usual fix is to train on noisy copies of the training data
+scores \citep{lin2021rockner}. A common remedy is to train on noisy copies of the training data
 \citep{namysl2020nat}. For PII, \citet{zafar2026mindthegap} found that ready-made detectors miss
-more on noisy text. We add strict matching and a leak rate, fine-tuned encoders, paired tests, and
-the fix: noise-aware fine-tuning, measured in and out of its training domain.
+more on noisy text.

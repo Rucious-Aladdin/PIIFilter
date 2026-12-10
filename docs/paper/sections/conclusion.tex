@@ -1,11 +1,9 @@
 \section{Conclusion}
 
-We measured, under strict matching and with paired tests, how well three CPU-sized PII detectors
-find PII in clean and noisy text, and whether noise-aware fine-tuning helps. Rules alone leak most
-PII; GLiNER finds the most on two datasets of three. Typing noise costs every detector, spacing
-mistakes most, and GLiNER resists better than BERT except on lowercase text. Training BERT on noisy
-copies wins back two thirds of the loss in its own domain at no meaningful cost and helps on other
-data too, but the span conventions of the training data matter more than noise once the domain
-changes. For a filter in front of a language model, this suggests three practices: score with
-strict matching and a leak rate, test on noisy prompts, and fine-tune on noisy copies of data whose
-label edges match the target text.
+Under strict matching, rules alone leak most PII; GLiNER has the highest F2 on two of the three
+datasets, though not always the lowest leak rate. Typing noise costs every detector, and space noise
+costs the learned ones most. Training BERT on noisy copies recovers two thirds of the loss in domain at
+no meaningful cost and helps on other data, though with half as many clean passes; out
+of domain, the span edges of the training labels cost more than the noise. For a PII filter, we
+suggest scoring with strict matching and a leak rate, testing on noisy prompts, and fine-tuning on
+noisy copies of data labelled like the target text.
